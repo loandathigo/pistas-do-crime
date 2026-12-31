@@ -1,0 +1,2309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Pistas do Crime — Jogo de Detetive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0a0d18;--card:#171d33;--card2:#202945;--ink:#f6efdc;--mut:#aeb6d2;
+    --amber:#f2b33d;--red:#e5484d;--green:#35c759;--line:#333d63;--paper:#f3e9d2;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Nunito',system-ui,-apple-system,sans-serif}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background:radial-gradient(900px 520px at 50% -10%,#1e294e 0%,var(--bg) 62%)}
+  button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+  .type{font-family:'Special Elite','Courier New',monospace}
+  .hidden{display:none!important}
+  h1,h2,h3,p{margin:0}
+
+  /* intro Zomaze */
+  #intro{position:fixed;inset:0;background:#06281a;z-index:90;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
+  #intro .z{font-family:'Special Elite',monospace;font-size:52px;letter-spacing:8px;color:#fff;
+    text-shadow:0 0 18px #35c759,0 0 46px #35c759;animation:zglow 1.4s ease both}
+  #intro .bar{width:150px;height:4px;border-radius:2px;background:#0f4630;overflow:hidden}
+  #intro .bar i{display:block;height:100%;width:0;background:#35c759;animation:zbar 1.5s ease forwards}
+  #intro small{color:#9fd8b4;font-weight:800}
+  @keyframes zglow{from{opacity:0;letter-spacing:22px}to{opacity:1;letter-spacing:8px}}
+  @keyframes zbar{to{width:100%}}
+
+  .topbar{display:flex;align-items:center;gap:9px;margin:2px 0 12px;flex-wrap:wrap}
+  .topbar .sp{flex:1}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;font-weight:900;font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+  .chip img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+  .backbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:9px 15px;font-weight:900;font-size:14px;min-height:40px}
+  .bigbtn{display:block;width:100%;background:linear-gradient(180deg,#ffc95e,var(--amber));
+    color:#241703;font-weight:900;font-size:18px;border-radius:16px;padding:16px;
+    box-shadow:0 8px 22px #f2b33d33;margin-top:16px;min-height:56px}
+  .bigbtn:disabled{opacity:.45;box-shadow:none}
+  .ghostbtn{display:block;width:100%;background:var(--card);border:1.5px solid var(--line);
+    font-weight:900;font-size:16px;border-radius:16px;padding:14px;margin-top:10px;min-height:52px}
+
+  /* menu / escolha do detetive */
+  .heroimg{border-radius:22px;overflow:hidden;border:2px solid var(--line);
+    box-shadow:0 18px 44px #000000a0;position:relative}
+  .heroimg img{width:100%;aspect-ratio:16/10;object-fit:cover}
+  .heroimg .cap{position:absolute;inset:auto 0 0 0;padding:44px 16px 14px;text-align:center;
+    background:linear-gradient(transparent,#05070fd9)}
+  .stamp{display:inline-block;border:3px solid var(--red);color:#ff7a7e;border-radius:8px;
+    padding:1px 11px;font-weight:900;letter-spacing:3px;transform:rotate(-3deg);font-size:12px;margin-bottom:7px}
+  .heroimg h1{font-family:'Special Elite',monospace;font-size:clamp(34px,9vw,56px);line-height:1.02;
+    text-shadow:0 3px 0 #000c}
+  .heroimg h1 b{color:var(--amber)}
+  .lead{text-align:center;color:var(--mut);font-weight:800;font-size:16.5px;line-height:1.45;
+    margin:16px auto 4px;max-width:520px}
+  .lead b{color:var(--ink)}
+  .secttl{font-family:'Special Elite',monospace;font-size:23px;text-align:center;margin:20px 0 4px}
+  .sectsub{text-align:center;color:var(--mut);font-weight:800;font-size:14.5px;margin-bottom:14px}
+  .detgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .detcard{background:var(--card);border:2.5px solid var(--line);border-radius:20px;overflow:hidden;
+    padding:0;text-align:left;transition:border-color .15s,transform .15s}
+  .detcard:active{transform:scale(.98)}
+  .detcard img{width:100%;aspect-ratio:3/4.1;object-fit:cover;object-position:top}
+  .detcard .db{padding:12px 13px 14px}
+  .detcard h3{font-size:19px;line-height:1.15}
+  .detcard .role{color:var(--amber);font-weight:900;font-size:13px;margin:2px 0 6px}
+  .detcard p{color:var(--mut);font-weight:700;font-size:13.5px;line-height:1.4}
+  .detcard .pick{margin-top:10px;background:var(--amber);color:#241703;font-weight:900;
+    text-align:center;border-radius:11px;padding:10px;font-size:15px}
+  .ver{text-align:center;color:#6d7699;font-weight:800;font-size:12.5px;margin-top:22px}
+  .nameinput{display:block;width:100%;background:#0d1226;border:2.5px solid var(--amber);
+    border-radius:16px;color:var(--ink);font-family:inherit;font-weight:900;font-size:21px;
+    text-align:center;padding:16px 14px;margin-top:6px;outline:none}
+  .nameinput::placeholder{color:#6d7699;font-weight:800}
+  .nameinput:focus{box-shadow:0 0 0 3px #f2b33d55}
+
+  /* mapa */
+  .mapbox{position:relative;border:2px solid var(--line);border-radius:22px;overflow:hidden;
+    box-shadow:0 18px 44px #000000a0}
+  .mapbox>img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .pin{position:absolute;transform:translate(-50%,-100%);padding:0;display:flex;
+    flex-direction:column;align-items:center;z-index:3;min-width:52px;min-height:52px}
+  .pin .tag{background:var(--paper);color:#1c1507;font-weight:900;font-size:12px;
+    padding:4px 9px;border-radius:999px;box-shadow:0 4px 12px #000b;white-space:nowrap;margin-bottom:3px}
+  .pin .dot{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);
+    background:var(--red);border:2.5px solid #fff;box-shadow:0 6px 16px #000c;
+    display:grid;place-items:center;animation:pulse 1.6s ease-in-out infinite}
+  .pin .dot i{transform:rotate(45deg);font-style:normal;font-weight:900;font-size:15px;color:#fff}
+  .pin.done .dot{background:var(--green);animation:none}
+  @keyframes pulse{0%,100%{scale:1}50%{scale:1.14}}
+  .caselist{display:grid;gap:10px;margin-top:16px}
+  .casecard{display:flex;gap:12px;align-items:center;background:var(--card);
+    border:1.5px solid var(--line);border-radius:18px;padding:10px;text-align:left;width:100%}
+  .casecard img{width:74px;height:74px;border-radius:13px;object-fit:cover;flex:none}
+  .casecard h3{font-size:17px;line-height:1.2}
+  .casecard .place{color:var(--amber);font-weight:900;font-size:13px;margin:2px 0}
+  .casecard p{color:var(--mut);font-weight:700;font-size:13.5px;line-height:1.35}
+  .casecard .st{margin-left:auto;text-align:center;flex:none;font-size:15px;min-width:58px}
+  .casecard .st small{display:block;color:var(--mut);font-weight:900;font-size:11px;margin-top:2px}
+  .trophy{background:linear-gradient(180deg,#2b2410,#1d1a0c);border:2px solid var(--amber);
+    border-radius:18px;padding:16px;text-align:center;font-weight:900;font-size:17px;margin-top:16px;line-height:1.45}
+
+  /* caso / historinha */
+  .sceneimg{border-radius:22px;overflow:hidden;border:2px solid var(--line);position:relative;
+    box-shadow:0 18px 44px #000000a0}
+  .sceneimg img{width:100%;aspect-ratio:16/11;object-fit:cover}
+  .sceneimg .cap{position:absolute;inset:auto 0 0 0;padding:40px 16px 13px;
+    background:linear-gradient(transparent,#05070fe0)}
+  .sceneimg .place{color:var(--amber);font-weight:900;font-size:13.5px;letter-spacing:1px}
+  .sceneimg h2{font-family:'Special Elite',monospace;font-size:clamp(25px,6.5vw,38px);line-height:1.08}
+  .folder{background:var(--paper);color:#2a2113;border-radius:6px 18px 18px 18px;
+    padding:18px 18px 8px;margin-top:18px;box-shadow:0 14px 34px #00000080;position:relative}
+  .folder:before{content:"ARQUIVO DO CASO";position:absolute;top:-13px;left:14px;
+    background:#d9c491;color:#4a3a17;font-weight:900;font-size:11.5px;letter-spacing:2px;
+    padding:4px 12px;border-radius:8px 8px 0 0}
+  .folder p{font-size:16.5px;line-height:1.58;font-weight:650;margin-bottom:13px}
+  .folder p b{color:#8a5a00}
+  .folder .quote{border-left:4px solid var(--amber);padding-left:12px;font-style:italic;color:#4c3d20}
+
+  /* suspeitos */
+  .susgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:14px}
+  @media(min-width:620px){.susgrid{grid-template-columns:repeat(3,1fr)}}
+  .suscard{background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;
+    padding:0;text-align:left;position:relative}
+  .suscard img{width:100%;aspect-ratio:1/1.02;object-fit:cover;object-position:top}
+  .suscard .sb{padding:10px 12px 12px}
+  .suscard h3{font-size:16.5px;line-height:1.18}
+  .suscard .role{color:var(--amber);font-weight:900;font-size:12.5px;margin-top:2px;line-height:1.3}
+  .suscard .seen{position:absolute;top:8px;right:8px;background:var(--green);color:#06280f;
+    font-weight:900;font-size:11.5px;border-radius:999px;padding:4px 9px}
+  .suscard.sel{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber),0 12px 28px #000a}
+  .suscard.wrong{opacity:.45}
+  .suscard .talk{margin:0 12px 12px;background:var(--card2);border:1px solid var(--line);
+    border-radius:10px;padding:8px;text-align:center;font-weight:900;font-size:13.5px}
+
+  /* cena de investigação */
+  .invest{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);
+    box-shadow:0 18px 44px #000000a0}
+  .invest>img{width:100%;aspect-ratio:1/1;object-fit:cover}
+  .hot{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;
+    background:#f2b33d2e;border:2px solid #ffd97a;display:grid;place-items:center;font-size:21px;
+    box-shadow:0 0 0 0 #f2b33d88;animation:hotpulse 1.5s ease-out infinite;z-index:2}
+  .hot.found{background:#35c759d9;border-color:#d8ffe2;animation:none;font-size:19px}
+  @keyframes hotpulse{0%{box-shadow:0 0 0 0 #f2b33d99}100%{box-shadow:0 0 0 20px #f2b33d00}}
+  .cluebar{display:flex;gap:8px;margin-top:13px}
+  .cluebar .slot{flex:1;background:var(--card);border:1.5px dashed var(--line);border-radius:13px;
+    padding:9px 4px;text-align:center;font-weight:900;font-size:12.5px;color:var(--mut);min-height:52px;
+    display:grid;place-items:center;line-height:1.25}
+  .cluebar .slot.got{border-style:solid;border-color:var(--green);color:var(--ink);background:#14281c}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:#04060cd9;z-index:60;display:flex;
+    align-items:flex-end;justify-content:center;padding:0}
+  @media(min-width:640px){.modal{align-items:center;padding:18px}}
+  .sheet{background:var(--card);border:1.5px solid var(--line);border-radius:24px 24px 0 0;
+    width:100%;max-width:560px;max-height:92dvh;overflow:auto;
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:640px){.sheet{border-radius:24px}}
+  .sheet h3{font-family:'Special Elite',monospace;font-size:24px;line-height:1.15}
+  .sheet .sub{color:var(--mut);font-weight:800;margin:5px 0 12px;line-height:1.45;font-size:15px}
+  .profimg{width:100%;aspect-ratio:16/12;object-fit:cover;object-position:top;border-radius:18px;
+    border:2px solid var(--line)}
+  .speech{background:var(--paper);color:#2a2113;border-radius:16px;padding:14px 16px;margin-top:13px;
+    font-size:16px;line-height:1.55;font-weight:650}
+  .speech b{color:#8a5a00}
+  .note{background:#10162b;border:1px solid var(--line);border-radius:14px;padding:12px 14px;
+    margin-top:11px;font-weight:750;line-height:1.5;font-size:15px}
+  .note b{color:var(--amber)}
+
+  /* quebra-cabeça */
+  .puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:min(100%,420px);
+    margin:6px auto 4px;aspect-ratio:1/1}
+  .tile{border-radius:10px;border:2px solid #00000070;background-repeat:no-repeat;padding:0;
+    min-height:44px;position:relative}
+  .tile.sel{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber);z-index:2}
+  .tile.ok{border-color:#35c75988}
+  .pzrow{display:flex;gap:9px;margin-top:13px}
+  .pzrow button{flex:1;background:var(--card2);border:1.5px solid var(--line);border-radius:13px;
+    padding:12px 6px;font-weight:900;font-size:14.5px;min-height:48px}
+  .zoomimg{width:min(100%,420px);aspect-ratio:1/1;margin:4px auto;border-radius:16px;
+    border:2px solid var(--amber);background-repeat:no-repeat;background-size:238% 238%}
+  .cluefound{text-align:center;font-size:15px;font-weight:900;color:var(--green);margin-top:10px}
+
+  /* balões de conversa */
+  .chat{display:flex;flex-direction:column;gap:11px;margin-top:15px}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:93%}
+  .msg.sus{align-self:flex-end;flex-direction:row-reverse}
+  .msg img.av{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:top;
+    border:2px solid var(--line);flex:none;background:var(--card2)}
+  .bubble{position:relative;padding:11px 14px;border-radius:19px;font-size:15.5px;
+    line-height:1.52;font-weight:650;box-shadow:0 6px 16px #00000055}
+  .msg.det .bubble{background:var(--card2);border:1.5px solid var(--line);border-bottom-left-radius:5px}
+  .msg.sus .bubble{background:var(--paper);color:#2a2113;border-bottom-right-radius:5px}
+  .bubble .who{display:block;font-size:11.5px;font-weight:900;letter-spacing:.5px;margin-bottom:3px;text-transform:uppercase}
+  .msg.det .who{color:var(--amber)}
+  .msg.sus .who{color:#8a5a00}
+  .msg.think{align-self:center;max-width:97%}
+  .msg.think .bubble{background:#10162b;border:1.5px dashed var(--amber);font-style:italic}
+  .msg.think .who{color:var(--amber)}
+  .msg.pop{animation:bubblein .28s ease both}
+  @keyframes bubblein{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+  .typing{display:inline-flex;gap:5px;padding:13px 16px}
+  .typing i{width:8px;height:8px;border-radius:50%;background:#8a5a00;animation:tblink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes tblink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+  /* minigames de investigação */
+  .mgbox{position:relative;border-radius:18px;overflow:hidden;border:2px solid var(--line);
+    height:332px;touch-action:none;background:#0d1226;margin-top:4px}
+  .mgstatus{text-align:center;font-weight:900;margin-top:12px;min-height:25px;font-size:15.5px;line-height:1.4}
+  .progress{height:13px;background:#0d1226;border:1.5px solid var(--line);border-radius:999px;
+    overflow:hidden;margin-top:11px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--green));
+    transition:width .2s;border-radius:999px}
+  .pile{background:linear-gradient(180deg,#39436e 0%,#232b4d 55%,#141a30 100%)}
+  .pile .binbg{position:absolute;inset:auto 0 2px 0;text-align:center;font-size:120px;opacity:.16;line-height:1}
+  .junk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));
+    background:var(--paper);color:#2a2113;border-radius:15px;padding:10px 12px;font-weight:900;
+    font-size:14.5px;box-shadow:0 8px 18px #00000080;min-height:50px;min-width:52px;
+    transition:transform .38s ease,opacity .38s ease;white-space:nowrap}
+  .junk:active{scale:.94}
+  .junk.toss{transform:translate(-50%,-230%) rotate(42deg);opacity:0;pointer-events:none}
+  .cluepeek{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) scale(.4);
+    font-size:82px;opacity:0;transition:.45s cubic-bezier(.2,1.6,.4,1);line-height:1;
+    filter:drop-shadow(0 0 22px #f2b33d)}
+  .cluepeek.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .flashbase{position:absolute;inset:0;background-repeat:no-repeat;background-size:238% 238%}
+  .darkveil{position:absolute;inset:0;pointer-events:none;transition:opacity .55s;
+    background:radial-gradient(circle 100px at var(--fx,50%) var(--fy,50%),
+      transparent 0 42px,rgba(2,4,12,.82) 82px,rgba(2,4,12,.99) 128px)}
+  .flashtarget{position:absolute;transform:translate(-50%,-50%);font-size:60px;line-height:1;
+    opacity:0;transition:opacity .25s;filter:drop-shadow(0 0 20px #f2b33d);pointer-events:none}
+  canvas.brushcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .55s}
+  .trackspot{position:absolute;width:66px;height:66px;transform:translate(-50%,-50%);font-size:34px;
+    border-radius:50%;background:#ffffff14;border:2.5px dashed #ffffff4d;display:grid;place-items:center;
+    transition:background .18s,scale .18s;padding:0}
+  .trackspot.lit{background:var(--amber);border-color:#fff;scale:1.2}
+  .trackspot.done{background:var(--green);border-color:#d8ffe2}
+  .trackspot.bad{background:var(--red);border-color:#fff}
+
+  /* final */
+  .endimgs{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+  .endimgs figure{margin:0}
+  .endimgs img{width:100%;aspect-ratio:3/3.6;object-fit:cover;object-position:top;border-radius:18px;
+    border:2px solid var(--line)}
+  .endimgs figcaption{text-align:center;font-weight:900;font-size:13.5px;margin-top:7px;color:var(--mut)}
+  .stars{text-align:center;font-size:38px;letter-spacing:7px;margin:14px 0 2px}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);background:var(--paper);color:#241703;font-weight:900;
+    padding:13px 20px;border-radius:999px;box-shadow:0 14px 34px #000c;z-index:80;opacity:0;
+    pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-size:15px}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* ferramentas do detetive */
+  .toolrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .toolbtn{background:var(--card);border:1.5px solid var(--amber);border-radius:16px;
+    padding:14px 8px;font-weight:900;font-size:15.5px;min-height:54px;line-height:1.3}
+  .toolbtn small{display:block;color:var(--mut);font-size:12px;font-weight:800;margin-top:2px}
+  .timerchip{font-variant-numeric:tabular-nums}
+  .dailycard{display:flex;gap:13px;align-items:center;width:100%;text-align:left;margin-top:16px;
+    background:linear-gradient(135deg,#2b2410,#202945);border:2px solid var(--amber);
+    border-radius:20px;padding:14px;box-shadow:0 14px 32px #00000080}
+  .dailycard .dicon{font-size:42px;flex:none;line-height:1}
+  .dailycard h3{font-size:18px;line-height:1.2}
+  .dailycard .dplace{color:var(--amber);font-weight:900;font-size:13px;margin:2px 0}
+  .dailycard p{color:var(--mut);font-weight:700;font-size:13.5px;line-height:1.4}
+  .dailycard .dst{margin-left:auto;text-align:center;flex:none;font-size:15px;min-width:62px}
+  .dailycard .dst small{display:block;color:var(--mut);font-weight:900;font-size:11px;margin-top:2px}
+  .rankhead{background:linear-gradient(180deg,#2b2410,#1d1a0c);border:2px solid var(--amber);
+    border-radius:20px;padding:18px;text-align:center;margin-top:6px}
+  .rankhead .medal{font-size:54px;line-height:1.1}
+  .rankhead h3{font-family:'Special Elite',monospace;font-size:27px;margin:4px 0 2px}
+  .rankhead p{color:var(--mut);font-weight:800;line-height:1.45}
+  .rankbar{height:15px;background:#0d1226;border:1.5px solid var(--line);border-radius:999px;
+    overflow:hidden;margin:13px 0 6px}
+  .rankbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--green));
+    border-radius:999px;transition:width .4s}
+  .rankrow{display:flex;gap:11px;align-items:center;background:var(--card);
+    border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;margin-top:9px}
+  .rankrow img{width:50px;height:50px;border-radius:12px;object-fit:cover;flex:none}
+  .rankrow h4{margin:0;font-size:15.5px;line-height:1.25}
+  .rankrow p{color:var(--mut);font-weight:750;font-size:13px;line-height:1.4;margin-top:1px}
+  .rankrow .pts{margin-left:auto;text-align:right;flex:none;font-weight:900;color:var(--amber)}
+  .rankrow .pts small{display:block;color:var(--mut);font-size:11px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .badge{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+    padding:8px 13px;font-weight:900;font-size:13.5px}
+
+  /* quadro de pistas */
+  .cork{position:relative;border-radius:20px;border:6px solid #6b4a26;padding:16px 12px 18px;
+    background:radial-gradient(circle at 18% 24%,#a97c46 0 2px,transparent 3px),
+      radial-gradient(circle at 72% 62%,#966e3c 0 2px,transparent 3px),
+      radial-gradient(circle at 42% 84%,#a97c46 0 2px,transparent 3px),
+      linear-gradient(160deg,#b98a52,#8f6636);
+    background-size:90px 90px,120px 120px,100px 100px,100% 100%;
+    box-shadow:inset 0 0 44px #00000066,0 18px 40px #00000090;overflow:hidden}
+  .cork h4{margin:2px 0 10px;text-align:center;color:#fff7e0;font-family:'Special Elite',monospace;
+    font-size:17px;text-shadow:0 2px 4px #0009;position:relative;z-index:3}
+  .board-sus{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;position:relative;z-index:2}
+  .polaroid{background:#fffdf4;color:#2a2113;border-radius:6px;padding:6px 6px 8px;width:104px;
+    box-shadow:0 9px 18px #00000070;position:relative;transform:rotate(var(--r,-2deg));text-align:center}
+  .polaroid img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;border-radius:4px}
+  .polaroid b{display:block;font-size:12.5px;line-height:1.2;margin-top:6px}
+  .polaroid:before,.cluecard:before{content:"📌";position:absolute;top:-13px;left:50%;
+    transform:translateX(-50%);font-size:19px;filter:drop-shadow(0 3px 3px #0008);z-index:4}
+  .polaroid.linked{outline:3px solid var(--red)}
+  .board-clues{display:grid;grid-template-columns:1fr 1fr;gap:14px 11px;margin-top:30px;position:relative;z-index:2}
+  @media(min-width:620px){.board-clues{grid-template-columns:repeat(4,1fr)}}
+  .cluecard{background:var(--paper);color:#2a2113;border-radius:8px;padding:15px 10px 11px;
+    box-shadow:0 9px 18px #00000070;position:relative;transform:rotate(var(--r,1.5deg));
+    text-align:center;min-height:104px;width:100%}
+  .cluecard .cicon{font-size:31px;line-height:1.15}
+  .cluecard b{display:block;font-size:13.5px;line-height:1.25;margin-top:3px}
+  .cluecard small{display:block;color:#7a5c1e;font-weight:850;font-size:11.5px;margin-top:4px;line-height:1.3}
+  .cluecard.sel{outline:4px solid var(--amber);scale:1.04}
+  .cluecard.locked{opacity:.75;background:#d8cba6}
+  .board-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  .board-svg line{stroke:var(--red);stroke-width:3.5;stroke-linecap:round;
+    filter:drop-shadow(0 2px 2px #000a)}
+
+  /* detector de mentira */
+  .liedet{align-self:center;width:min(100%,430px);background:#10162b;border:2px solid var(--line);
+    border-radius:19px;padding:14px;text-align:center;box-shadow:0 10px 24px #00000070}
+  .liedet h4{margin:0 0 3px;font-size:16.5px}
+  .liedet p{color:var(--mut);font-weight:800;font-size:13.5px;line-height:1.42}
+  .ecg{width:100%;height:58px;margin:9px 0 3px}
+  .ecg polyline{fill:none;stroke:var(--green);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+  .liedet.alarm{border-color:var(--red)}
+  .liedet.alarm .ecg polyline{stroke:var(--red)}
+  .liedet .needle{font-size:31px;line-height:1;transition:transform .8s cubic-bezier(.2,1.7,.4,1)}
+  .liebtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+  .liebtns button{border-radius:13px;padding:12px 6px;font-weight:900;font-size:15px;min-height:50px}
+  .liebtns .truth{background:#173d25;border:1.5px solid var(--green)}
+  .liebtns .lie{background:#471d22;border:1.5px solid var(--red)}
+  .liebtns button:disabled{opacity:.45}
+  .lieresult{margin-top:11px;font-weight:900;line-height:1.45;font-size:14.5px}
+
+  /* impressão digital */
+  .fingergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px}
+  @media(max-width:430px){.fingergrid{grid-template-columns:repeat(2,1fr)}}
+  .fingercard{background:#0d1226;border:2px solid var(--line);border-radius:16px;padding:10px 7px;
+    text-align:center;font-weight:900;font-size:13px;line-height:1.3}
+  .fingercard img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto 5px}
+  .fingercard svg{width:74px;height:92px;margin:4px auto 2px}
+  .fingercard.sel{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+  .fingercard.done{border-color:var(--green)}
+  .fingercompare{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+  .fingerbox{background:#0d1226;border:2px solid var(--line);border-radius:17px;padding:12px;text-align:center}
+  .fingerbox.scene{border-color:var(--red)}
+  .fingerbox.match{border-color:var(--green)}
+  .fingerbox b{display:block;font-size:14px;line-height:1.3}
+  .fingerbox small{color:var(--mut);font-weight:800}
+  .fingerbox svg{width:min(100%,132px);height:auto;margin:7px auto 2px}
+  .scorebox{background:#10162b;border:1.5px solid var(--amber);border-radius:16px;padding:13px 15px;
+    margin-top:15px;text-align:center;font-weight:850;line-height:1.55}
+  .scorebox b{color:var(--amber)}
+  .savedcard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#202945,#171d33);
+    border:2.5px solid var(--amber);border-radius:22px;padding:14px;margin-top:18px;
+    box-shadow:0 16px 36px #00000090;text-align:left;width:100%}
+  .savedcard img{width:86px;height:104px;border-radius:15px;object-fit:cover;object-position:top;flex:none;
+    border:2px solid var(--amber)}
+  .savedcard .sv{flex:1;min-width:0}
+  .savedcard .svsmall{color:var(--amber);font-weight:900;font-size:12.5px;letter-spacing:1px}
+  .savedcard h3{font-size:23px;line-height:1.12;margin:2px 0}
+  .savedcard .pct{font-family:'Special Elite',monospace;font-size:40px;line-height:1;color:var(--amber)}
+  .savedcard .pct small{font-size:15px;color:var(--ink);font-family:'Nunito',sans-serif;font-weight:900}
+  .pbar{height:16px;background:#0d1226;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--green));border-radius:999px;transition:width .5s}
+  .savedcard p{color:var(--mut);font-weight:800;font-size:13.5px;line-height:1.4}
+  .profilebar{display:flex;gap:13px;align-items:center;background:var(--card);border:2px solid var(--amber);
+    border-radius:20px;padding:12px 14px;margin-bottom:14px}
+  .profilebar img{width:64px;height:76px;border-radius:13px;object-fit:cover;object-position:top;flex:none;border:2px solid var(--amber)}
+  .profilebar .pv{flex:1;min-width:0}
+  .profilebar h3{font-size:20px;line-height:1.15}
+  .profilebar .pct{font-family:'Special Elite',monospace;font-size:31px;color:var(--amber);line-height:1.05}
+  .profilebar .pct small{font-size:13.5px;color:var(--ink);font-family:'Nunito',sans-serif;font-weight:900}
+  .profilebar p{color:var(--mut);font-weight:800;font-size:13px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="button" aria-label="Pular abertura">
+  <div class="z">ZOMAZE</div>
+  <div class="bar"><i></i></div>
+  <small>toque para pular</small>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== MENU: escolha do detetive ===== -->
+  <section id="scr-menu">
+    <div class="heroimg">
+      <img src="assets/escritorio.jpg" alt="Escritório de detetive à noite, com quadro de pistas e lupa sobre a mesa">
+      <div class="cap">
+        <span class="stamp">CASOS ABERTOS</span>
+        <h1>PISTAS<br>DO <b>CRIME</b></h1>
+      </div>
+    </div>
+    <p class="lead">Cinco crimes misteriosos esperam por você na cidade.
+      Leia a <b>historinha</b>, <b>converse com os 5 suspeitos</b> nos balões de conversa e ache as pistas
+      nos <b>minigames</b>, monte o <b>🗂️ quadro de pistas</b>, compare a <b>🔍 impressão digital</b>,
+      ligue o <b>🤥 detector de mentira</b> nas conversas e resolva o <b>📅 caso novo de todo dia</b>.
+      Quanto mais rápido resolver, mais <b>⭐ estrelas</b> você ganha no ranking!</p>
+    <div id="saved-slot"></div>
+
+    <h2 class="secttl">🕵️ Escolha seu detetive</h2>
+    <p class="sectsub">Escolha ela ou ele — e invente o nome que você quiser!</p>
+    <div class="detgrid">
+      <button class="detcard" id="pick-fem">
+        <img src="assets/detetive-ela.jpg" alt="A detetive: cabelo longo escuro com mechas vermelhas e rosa, casaco preto de detetive e lupa dourada na mão">
+        <div class="db">
+          <h3>A detetive</h3>
+          <div class="role">Você escolhe o nome ✏️</div>
+          <p>Olho de águia! Nenhuma pista escapa da lupa dela.</p>
+          <div class="pick">Jogar com ela</div>
+        </div>
+      </button>
+      <button class="detcard" id="pick-masc">
+        <img src="assets/detetive-ele.jpg" alt="O detetive: chapéu de detetive, óculos redondinhos daquele tempo, barba, bigode e cavanhaque, casaco de detetive e lupa dourada na mão">
+        <div class="db">
+          <h3>O detetive</h3>
+          <div class="role">Você escolhe o nome ✏️</div>
+          <p>Corajoso e esperto! Entra em qualquer cena de crime.</p>
+          <div class="pick">Jogar com ele</div>
+        </div>
+      </button>
+    </div>
+    <p class="ver">Versão V12.beta · um jogo Zomaze</p>
+  </section>
+
+  <!-- ===== MAPA ===== -->
+  <section id="scr-map" class="hidden">
+    <div class="profilebar" id="profilebar"></div>
+    <div class="topbar">
+      <span class="chip" id="star-chip">⭐ 0/15</span>
+      <span class="chip" id="points-chip">🏅 0 pontos</span>
+      <span class="sp"></span>
+      <button class="backbtn" id="rank-btn">⭐ Ranking</button>
+      <button class="backbtn" id="change-det">Trocar detetive</button>
+    </div>
+    <div id="daily-slot"></div>
+    <h2 class="secttl" style="margin-top:2px">🗺️ Mapa da cidade</h2>
+    <p class="sectsub">Toque num pontinho vermelho para escolher o caso que você quer resolver.</p>
+    <div class="mapbox" id="mapbox">
+      <img src="assets/mapa.jpg" alt="Mapa ilustrado da cidade à noite, com mansão, museu, teatro, porto e estação de trem">
+    </div>
+    <div id="trophy" class="trophy hidden">🏆 Você resolveu os 5 casos!<br>
+      É oficialmente o maior detetive da cidade. Pode jogar de novo para ganhar todas as estrelas!</div>
+    <div class="caselist" id="caselist"></div>
+    <p class="ver">Versão V12.beta · um jogo Zomaze</p>
+  </section>
+
+  <!-- ===== CASO: historinha + suspeitos ===== -->
+  <section id="scr-case" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="case-back">← Mapa</button>
+      <span class="sp"></span>
+      <span class="chip timerchip">⏱️ 0:00</span>
+      <span class="chip" id="case-num"></span>
+    </div>
+    <div class="sceneimg">
+      <img id="case-img" src="assets/escritorio.jpg" alt="">
+      <div class="cap">
+        <div class="place" id="case-place"></div>
+        <h2 id="case-title"></h2>
+      </div>
+    </div>
+    <div class="folder" id="case-story"></div>
+
+    <h2 class="secttl" id="sus-title">👥 Os suspeitos</h2>
+    <p class="sectsub" id="sus-sub">Toque em cada um para conversar nos balões de conversa e ligar o 🤥 detector de mentira. Um deles é o culpado!</p>
+    <div class="susgrid" id="susgrid"></div>
+    <div class="toolrow">
+      <button class="toolbtn" id="board-btn">🗂️ Quadro de pistas<small>ligue cada pista a um suspeito</small></button>
+      <button class="toolbtn" id="finger-btn">🔍 Impressão digital<small>compare a digital da cena</small></button>
+    </div>
+    <button class="bigbtn" id="go-invest">🔍 Investigar a cena do crime</button>
+  </section>
+
+  <!-- ===== INVESTIGAÇÃO ===== -->
+  <section id="scr-invest" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="invest-back">← Suspeitos</button>
+      <span class="sp"></span>
+      <span class="chip timerchip">⏱️ 0:00</span>
+      <button class="chip" id="board-btn2">🗂️ Quadro</button>
+      <button class="chip" id="finger-btn2">🔍 Digital</button>
+      <button class="chip" id="notebook-btn">📓 Caderno</button>
+    </div>
+    <h2 class="secttl" style="margin-top:2px" id="invest-title"></h2>
+    <p class="sectsub">Toque nos lugares que brilham para achar as <b>pistas escondidas</b>.
+      Cada pista é um <b>minigame diferente</b>: 🧩 quebra-cabeça, 🗑️ vasculhar o lixo,
+      🔦 lanterna no escuro, 🖌️ pincel na poeira e 👣 seguir as pegadas!</p>
+    <div class="invest" id="invest-box">
+      <img id="invest-img" src="assets/escritorio.jpg" alt="Cena do crime para investigar">
+    </div>
+    <div class="cluebar" id="cluebar"></div>
+    <button class="bigbtn" id="go-accuse" disabled>Ache as pistas para acusar</button>
+  </section>
+
+  <!-- ===== ACUSAÇÃO ===== -->
+  <section id="scr-accuse" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="accuse-back">← Cena do crime</button>
+      <span class="sp"></span>
+      <span class="chip timerchip">⏱️ 0:00</span>
+      <button class="chip" id="board-btn3">🗂️ Quadro</button>
+      <button class="chip" id="finger-btn3">🔍 Digital</button>
+      <button class="chip" id="notebook-btn2">📓 Pistas</button>
+    </div>
+    <h2 class="secttl" style="margin-top:2px">⚖️ Quem é o culpado?</h2>
+    <p class="sectsub" id="accuse-sub"></p>
+    <div class="susgrid" id="accgrid"></div>
+    <button class="bigbtn" id="confirm-accuse" disabled>Escolha um suspeito primeiro</button>
+  </section>
+
+  <!-- ===== FINAL DO CASO ===== -->
+  <section id="scr-end" class="hidden">
+    <div class="sceneimg">
+      <img id="end-img" src="assets/escritorio.jpg" alt="">
+      <div class="cap">
+        <div class="place">CASO RESOLVIDO ✅</div>
+        <h2 id="end-title"></h2>
+      </div>
+    </div>
+    <div class="stars" id="end-stars"></div>
+    <div class="scorebox" id="end-score"></div>
+    <div class="endimgs">
+      <figure><img id="end-det" src="assets/escritorio.jpg" alt="Seu detetive"><figcaption id="end-det-cap"></figcaption></figure>
+      <figure><img id="end-culprit" src="assets/escritorio.jpg" alt="O culpado"><figcaption id="end-culprit-cap"></figcaption></figure>
+    </div>
+    <div class="folder" id="end-story" style="margin-top:26px"></div>
+    <button class="bigbtn" id="end-next">Próximo caso →</button>
+    <button class="ghostbtn" id="end-rank">⭐ Ver meu ranking de detetive</button>
+    <button class="ghostbtn" id="end-map">🗺️ Voltar ao mapa</button>
+  </section>
+  <!-- ===== QUADRO DE PISTAS ===== -->
+  <section id="scr-board" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="board-back">← Voltar</button>
+      <span class="sp"></span>
+      <span class="chip timerchip">⏱️ 0:00</span>
+      <span class="chip" id="board-chip"></span>
+    </div>
+    <h2 class="secttl" style="margin-top:2px">🗂️ Quadro de pistas</h2>
+    <p class="sectsub">Toque numa <b>pista</b> e depois no <b>suspeito</b> que ela aponta,
+      para amarrar o fio vermelho. Ligue todas as pistas e confira!</p>
+    <div class="cork" id="cork"></div>
+    <p class="mgstatus" id="board-status"></p>
+    <button class="bigbtn" id="board-check">🧵 Conferir as ligações</button>
+    <button class="ghostbtn" id="board-clear">Desamarrar todos os fios</button>
+  </section>
+
+  <!-- ===== RANKING ===== -->
+  <section id="scr-rank" class="hidden">
+    <div class="topbar">
+      <button class="backbtn" id="rank-back">← Mapa</button>
+      <span class="sp"></span>
+      <span class="chip" id="rank-pct"></span>
+    </div>
+    <h2 class="secttl" style="margin-top:2px">⭐ Ranking de detetive</h2>
+    <p class="sectsub">Quanto mais rápido você resolve, mais estrelas e pontos ganha.
+      Acertar no detector de mentira, na digital e no quadro de pistas também dá pontos!</p>
+    <div id="rank-body"></div>
+  </section>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal hidden" id="modal">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+
+/* ================= DADOS DOS CASOS ================= */
+var DETECTIVES={
+  fem:{fem:true,img:"assets/detetive-ela.jpg"},
+  masc:{fem:false,img:"assets/detetive-ele.jpg"}
+};
+
+var CASES=[
+{
+  title:"O Diamante da Meia-Noite", place:"🏰 MANSÃO VALENTE", img:"assets/caso1.jpg",
+  pin:[21,20], tag:"Mansão",
+  tagline:"Um diamante some no meio da festa… com a cúpula fechada!",
+  story:[
+    "Era noite de festa na Mansão Valente. Dona Aurora comemorava 80 anos e, para os convidados, mostrou seu maior tesouro: o <b>Diamante da Meia-Noite</b>, guardado numa cúpula de vidro na biblioteca.",
+    "À meia-noite, bem na hora do parabéns, <b>a luz apagou por um minuto</b>. Quando voltou, todo mundo correu para a biblioteca: a cúpula estava fechada… mas o diamante tinha sumido! A janela estava aberta, como se um ladrão tivesse fugido por ela.",
+    "Cinco pessoas estavam perto da biblioteca. Uma delas apagou a luz, pegou o diamante e montou a cena da janela. <b>{det}</b> chegou, olhou para os cinco e disse: “Ninguém sai daqui. O culpado ainda está nesta casa.”"
+  ],
+  suspects:[
+    {name:"Dona Aurora Valente",role:"Dona da mansão e do diamante",img:"assets/s1-1.jpg",
+     quote:"“O diamante era da minha mãe! Eu estava no salão, no meio dos convidados, quando a luz apagou. Todo mundo me viu cantando parabéns.”",
+     note:"Ela perderia o próprio tesouro. Não faz sentido ela mesma roubar."},
+    {name:"Theo Valente",role:"Sobrinho da dona Aurora",img:"assets/s1-2.jpg",
+     quote:"“Eu estava tocando piano no salão a festa inteira. Pergunta para qualquer convidado! Só parei quando a luz apagou.”",
+     note:"Theo deve dinheiro e vive pedindo ajuda à tia. Mas muita gente viu ele no piano."},
+    {name:"Marina Prado",role:"Joalheira convidada da festa",img:"assets/s1-3.jpg",
+     quote:"“Eu? Eu estava no banheiro retocando a maquiagem quando a luz apagou. Não vi nada, não ouvi nada…”",
+     note:"Marina conhece joias como ninguém — e ninguém viu ela durante o apagão."},
+    {name:"Coronel Braga",role:"Amigo antigo da família",img:"assets/s1-4.jpg",
+     quote:"“Eu estava na varanda fumando meu charuto. Da varanda eu vejo a janela da biblioteca — e garanto: ninguém saiu por aquela janela!”",
+     note:"O coronel é durão, mas estava de olho justamente na janela."},
+    {name:"Clara",role:"Empregada da mansão",img:"assets/s1-5.jpg",
+     quote:"“Eu estava servindo champanhe no salão. Quando a luz voltou, eu ainda estava com a bandeja cheia na mão.”",
+     note:"Clara trabalha na casa há 10 anos e conhece todos os cantos."}
+  ],
+  culprit:2,
+  clues:[
+    {name:"Fibra verde",x:45,y:62,desc:"Na dobradiça da cúpula de vidro ficou preso um fiozinho de <b>tecido verde-esmeralda</b>, fino e brilhante, igual ao de um vestido de festa. Quem abriu a cúpula estava de verde!"},
+    {name:"Janela mentirosa",x:70,y:32,desc:"A janela estava aberta, mas a <b>poeira do parapeito estava intacta</b> e não havia pegadas lá fora. Ninguém fugiu por ali — alguém abriu a janela só para enganar!"},
+    {name:"Ferramenta de joalheiro",x:84,y:64,desc:"Caída atrás da poltrona, uma <b>mini ferramenta dourada de joalheiro</b>, daquelas usadas para abrir fechos delicados sem deixar marca. Só quem trabalha com joias carrega uma dessas."},
+    {name:"Salto fino",x:24,y:86,desc:"No tapete da biblioteca, marcas de <b>salto bem fininho</b> iam da porta até a cúpula… e voltavam para a porta. O ladrão entrou e saiu pela porta, como um convidado qualquer."}
+  ],
+  ending:[
+    "Era <b>Marina Prado, a joalheira</b>! A loja dela estava cheia de dívidas, e o Diamante da Meia-Noite valia uma fortuna. Ela desligou a luz no quadro de energia, entrou na biblioteca de vestido verde, abriu a cúpula com sua ferramenta de joalheiro e escondeu o diamante no forro da bolsa.",
+    "Depois, abriu a janela para parecer fuga de ladrão e voltou para a festa fingindo que estava no banheiro. Mas a fibra verde, a ferramenta e o salto fino contaram a verdade. O diamante voltou para Dona Aurora, que abraçou <b>{det}</b> e disse: “Você salvou o tesouro da minha mãe!”"
+  ]
+},
+{
+  title:"O Quadro que Sumiu", place:"🏛️ MUSEU DA CIDADE", img:"assets/caso2.jpg",
+  pin:[76,21], tag:"Museu",
+  tagline:"A moldura ficou… mas a pintura mais famosa desapareceu!",
+  story:[
+    "Na manhã da grande exposição, o museu acordou em pânico: o quadro mais famoso da cidade, <b>“A Dama do Lago”</b>, tinha sumido da parede. Só restou a moldura dourada, vazia.",
+    "O estranho: <b>o alarme não tocou</b>, nenhuma porta foi arrombada e as câmeras da sala estavam desligadas. Quem levou o quadro conhecia o museu por dentro.",
+    "Cinco pessoas tinham acesso àquela sala. <b>{det}</b> colocou as luvas, olhou a moldura vazia e murmurou: “Quadro nenhum some sozinho. Alguém aqui está mentindo.”"
+  ],
+  suspects:[
+    {name:"Professor Elias",role:"Curador do museu há 30 anos",img:"assets/s2-1.jpg",
+     quote:"“Eu estava em casa, doente, a noite toda. Minha vizinha me trouxe sopa e pode confirmar. Esse quadro é como um filho para mim!”",
+     note:"O professor conhece cada segredo do museu — inclusive o alarme."},
+    {name:"Vera Lins",role:"Restauradora de quadros",img:"assets/s2-2.jpg",
+     quote:"“Eu saí do museu às seis da tarde, como sempre. Passei a semana restaurando a moldura dourada, só isso.”",
+     note:"Vera sabe pintar igualzinha aos mestres antigos. E usa sempre um lenço vermelho."},
+    {name:"Guarda Paulo",role:"Guarda noturno do museu",img:"assets/s2-3.jpg",
+     quote:"“Fiz minha ronda de hora em hora, tudo registrado no relógio de ponto. Às três da manhã o quadro ainda estava lá!”",
+     note:"Paulo tinha as chaves de todas as salas naquela noite."},
+    {name:"Júlia Mendes",role:"Estudante de arte",img:"assets/s2-4.jpg",
+     quote:"“Eu só fico no saguão desenhando as estátuas. As câmeras do saguão me filmaram a tarde inteira, pode olhar!”",
+     note:"Júlia é apaixonada pelo quadro e desenhava ele todo dia."},
+    {name:"Seu Nogueira",role:"Zelador do museu",img:"assets/s2-5.jpg",
+     quote:"“Eu estava consertando um cano no porão com o ajudante, até tarde. Nem cheguei perto da sala do quadro.”",
+     note:"O zelador conhece os corredores escondidos do museu."}
+  ],
+  culprit:1,
+  clues:[
+    {name:"Fio de lenço vermelho",x:47,y:30,desc:"Preso num cantinho da moldura dourada, um <b>fio de seda vermelha</b>, igualzinho ao de um lenço. Quem tirou o quadro estava com algo vermelho no pescoço."},
+    {name:"Cheiro de tinta fresca",x:63,y:67,desc:"Atrás do banco da sala, um <b>pincel fininho ainda com tinta fresca</b>. Alguém pintou ali recentemente… uma cópia perfeita do quadro, talvez?"},
+    {name:"Crachá da noite",x:14,y:50,desc:"O registro da porta dos fundos mostra um <b>crachá de restauração usado às 21h40</b> — bem depois do horário em que a equipe vai embora. Alguém voltou ao museu à noite."},
+    {name:"Câmera desligada por dentro",x:88,y:47,desc:"As câmeras não quebraram: foram <b>desligadas com o código da equipe de restauração</b>. O culpado trabalhava no museu e conhecia os códigos."}
+  ],
+  ending:[
+    "Era <b>Vera Lins, a restauradora</b>! Durante a semana em que “restaurava a moldura”, ela pintou uma cópia perfeita de “A Dama do Lago”. Na véspera da exposição, voltou às 21h40 com seu crachá, desligou as câmeras com o código da restauração, trocou o quadro verdadeiro pela cópia… e depois sumiu também com a cópia, para parecer um roubo.",
+    "O quadro verdadeiro estava enrolado num tubo no ateliê dela, pronto para ser vendido a um colecionador. O fio do lenço vermelho e o pincel com tinta fresca entregaram tudo. Na abertura da exposição, “A Dama do Lago” voltou à parede — e <b>{det}</b> ganhou uma salva de palmas."
+  ]
+},
+{
+  title:"A Caixa Misteriosa", place:"⚓ PORTO DA CIDADE", img:"assets/caso3.jpg",
+  pin:[13,71], tag:"Porto",
+  tagline:"Moedas de ouro antigas somem de uma caixa lacrada!",
+  story:[
+    "Um navio chegou ao porto trazendo um tesouro: uma caixa de madeira com <b>moedas de ouro de um navio pirata</b>, encontrada no fundo do mar. A caixa foi lacrada e guardada no armazém do porto.",
+    "Na manhã seguinte, a caixa estava aberta e <b>vazia</b>. Mas o cadeado estava perfeito, sem nenhum arranhão — como se tivesse sido aberto com a própria chave.",
+    "Cinco pessoas cuidavam daquela caixa. <b>{det}</b> cheirou a palha do fundo da caixa e sorriu: “Quem fez isso não arrombou nada. Quem fez isso tinha a chave… e um plano.”"
+  ],
+  suspects:[
+    {name:"Marinheiro Bento",role:"Trouxe a caixa no navio",img:"assets/s3-1.jpg",
+     quote:"“Eu trouxe a caixa do mar e dormi no navio, como sempre. Se eu quisesse o ouro, tinha ficado com ele lá no oceano!”",
+     note:"Bento achou o tesouro e poderia ter escondido parte dele."},
+    {name:"Lúcia Ferraz",role:"Dona da empresa de transporte",img:"assets/s3-2.jpg",
+     quote:"“Eu estava numa reunião com clientes até tarde, com dez testemunhas. Minha empresa só transporta, não abre caixa de ninguém.”",
+     note:"A empresa da Lúcia estava quase falindo. O ouro resolveria tudo."},
+    {name:"Seu Ferraz",role:"Dono do armazém do porto",img:"assets/s3-3.jpg",
+     quote:"“O armazém é meu há 40 anos, nunca sumiu nada aqui! Eu estava em casa dormindo. A chave reserva fica no escritório.”",
+     note:"Seu Ferraz é pai da Lúcia e dono de tudo no armazém."},
+    {name:"Caio",role:"Carregador do porto",img:"assets/s3-4.jpg",
+     quote:"“Eu carreguei a caixa com mais quatro colegas, todo mundo viu. Depois fui direto para casa. Sou forte, mas não sou ladrão.”",
+     note:"Caio já foi pego pegando mercadoria uma vez, anos atrás."},
+    {name:"Marta Reis",role:"Contadora do armazém",img:"assets/s3-5.jpg",
+     quote:"“Eu só cuido dos papéis e das contas. Saí às cinco da tarde e não voltei mais. Nem sei onde fica a chave reserva!”",
+     note:"Marta confere peso, etiqueta e carimbo de cada caixa que entra."}
+  ],
+  culprit:4,
+  clues:[
+    {name:"Moedas falsas",x:72,y:63,desc:"No fundo da caixa, escondidas na palha, <b>moedas de chumbo pintadas de dourado</b>. Alguém trocou o ouro de verdade por moedas falsas, para a caixa continuar pesada."},
+    {name:"Etiqueta reescrita",x:22,y:44,desc:"A etiqueta da caixa foi <b>reescrita com caneta roxa</b>: o peso anotado era menor que o peso de verdade. Quem mexeu no papel queria que ninguém percebesse a troca."},
+    {name:"Cadeado perfeito",x:88,y:36,desc:"O cadeado não tinha um arranhão sequer. Foi aberto com a <b>chave reserva do escritório</b> — que só quem trabalha nos papéis do armazém sabe onde fica."},
+    {name:"Carimbo roxo",x:54,y:84,desc:"Na palha da caixa, a marca de um <b>carimbo roxo de “CONFERIDO”</b>, carimbado às 23h. Alguém conferiu essa caixa de noite, escondido, muito depois do expediente."}
+  ],
+  ending:[
+    "Era <b>Marta Reis, a contadora</b>! Ela tinha desviado dinheiro do armazém por meses e precisava repor tudo antes da fiscalização. À noite, pegou a chave reserva, abriu a caixa sem arrombar nada, trocou as moedas de ouro por moedas falsas de chumbo e reescreveu a etiqueta com sua caneta roxa.",
+    "Mas ela carimbou “CONFERIDO” às 23h por costume — e carimbo tem hora! As moedas de ouro estavam escondidas na gaveta dela. Seu Ferraz abraçou <b>{det}</b> e disse: “Quarenta anos de armazém e nunca vi alguém investigar assim!”"
+  ]
+},
+{
+  title:"A Coroa da Rainha", place:"🎭 TEATRO MUNICIPAL", img:"assets/caso4.jpg",
+  pin:[47,45], tag:"Teatro",
+  tagline:"A coroa de verdade some bem na noite da estreia!",
+  story:[
+    "Era a noite de estreia da peça “A Rainha de Ouro”. Para deixar tudo mais bonito, o museu emprestou uma <b>coroa de verdade, cheia de pedras preciosas</b>, para a atriz principal usar na cena final.",
+    "No intervalo, a figurinista foi buscar a coroa no camarim… e ela tinha <b>sumido</b>. No palco, só ficou um lenço vermelho caído. A plateia já estava sentada, esperando.",
+    "Cinco pessoas estavam nos bastidores. <b>{det}</b> subiu ao palco, olhou as cortinas e disse: “O espetáculo continua. Mas primeiro, vou descobrir quem roubou a coroa.”"
+  ],
+  suspects:[
+    {name:"Helena Duarte",role:"Atriz principal, a Rainha",img:"assets/s4-1.jpg",
+     quote:"“Eu estava no palco a peça inteira, na frente de 500 pessoas! A coroa só entra na cena final. E esse lenço vermelho é do meu figurino, sim.”",
+     note:"Helena é a estrela da peça — e o lenço dela estava no palco."},
+    {name:"Victor Lemos",role:"Ator, faz o Príncipe",img:"assets/s4-2.jpg",
+     quote:"“Eu estava no meu camarim decorando minhas falas, sozinho. Helena sempre rouba a cena… digo, sempre brilha mais que todo mundo.”",
+     note:"Victor queria o papel principal e ficou com inveja da Helena."},
+    {name:"Bia",role:"Figurinista do teatro",img:"assets/s4-3.jpg",
+     quote:"“Eu estava costurando um vestido com mais três costureiras o intervalo inteiro. Fui eu que descobri que a coroa sumiu!”",
+     note:"Bia tinha a chave do camarim onde a coroa ficava."},
+    {name:"Seu Otávio",role:"Diretor da peça",img:"assets/s4-4.jpg",
+     quote:"“Eu assisti tudo da primeira fila, com o prefeito do meu lado. Se essa coroa não aparecer, o teatro fecha!”",
+     note:"O diretor devia dinheiro e a coroa valia uma fortuna."},
+    {name:"Dona Rosa",role:"Bilheteira do teatro",img:"assets/s4-5.jpg",
+     quote:"“Eu não saí da bilheteria um minuto, as câmeras mostram. Vendi 500 ingressos hoje, estou exausta!”",
+     note:"Dona Rosa conhece todos os corredores dos bastidores."}
+  ],
+  culprit:1,
+  clues:[
+    {name:"Botão de smoking",x:50,y:74,desc:"No palco, bem onde o lenço vermelho estava caído, um <b>botão preto brilhante de smoking masculino</b>. Alguém de smoking passou por ali e plantou o lenço para culpar outra pessoa."},
+    {name:"Pegada de verniz",x:16,y:68,desc:"Na poeira dos bastidores, <b>pegadas grandes de sapato de verniz</b> iam do camarim da coroa até o camarim do Príncipe. Sapato de festa, número bem grande."},
+    {name:"Bilhete rasgado",x:72,y:63,desc:"Na lixeira do camarim do Príncipe, um bilhete rasgado: <b>“hoje a rainha cai…”</b>. Alguém planejava sabotar a estrela da peça na noite da estreia."},
+    {name:"Perfume no camarim",x:15,y:42,desc:"O camarim onde a coroa ficava cheirava a <b>perfume masculino forte</b> — o mesmo perfume que o ator do Príncipe usa em todas as peças."}
+  ],
+  ending:[
+    "Era <b>Victor Lemos, o Príncipe</b>! Morrendo de inveja porque Helena ganhou o papel principal, ele roubou a coroa no intervalo e escondeu dentro da caixa de adereços do camarim dele. Depois, jogou o lenço vermelho da Helena no palco para todo mundo culpar ela.",
+    "Mas o botão do smoking, a pegada de verniz e o bilhete “hoje a rainha cai” contaram outra história. A coroa voltou a tempo da cena final, Helena brilhou como rainha, e <b>{det}</b> assistiu da primeira fila, com pipoca."
+  ]
+},
+{
+  title:"A Mala do Trem da Meia-Noite", place:"🚂 ESTAÇÃO CENTRAL", img:"assets/caso5.jpg",
+  pin:[84,74], tag:"Estação",
+  tagline:"Uma mala com um testamento some do vagão lacrado!",
+  story:[
+    "O Trem da Meia-Noite chegou à estação trazendo uma mala muito especial: dentro dela estava o <b>testamento de um senhor muito rico</b>, que deixava sua fortuna para o sobrinho que cuidou dele.",
+    "A mala viajava no vagão de bagagens, <b>lacrado e trancado</b>. Quando o condutor abriu o vagão, a mala azul tinha sumido. No lugar dela, uma mala igualzinha… mas vazia.",
+    "Cinco pessoas estavam na estação naquela noite. <b>{det}</b> olhou o relógio da estação e disse: “Mala nenhuma troca de lugar sozinha. Alguém aqui não queria que aquele testamento fosse lido.”"
+  ],
+  suspects:[
+    {name:"Condutor Almeida",role:"Condutor do trem",img:"assets/s5-1.jpg",
+     quote:"“Eu lacrei o vagão pessoalmente e fiquei com os passageiros a viagem toda. Minha honra vale mais que qualquer fortuna!”",
+     note:"Almeida tinha a única chave do vagão de bagagens."},
+    {name:"Dona Beatriz",role:"Passageira rica do trem",img:"assets/s5-2.jpg",
+     quote:"“Eu sou irmã do falecido, uma senhora respeitável! Nunca cheguei perto do vagão de bagagens. Minhas luvas? São só luvas.”",
+     note:"Se o testamento sumir, a fortuna fica com a irmã do falecido: ela."},
+    {name:"Miguel",role:"Carregador de malas da estação",img:"assets/s5-3.jpg",
+     quote:"“Eu carreguei as malas na plataforma, na frente das câmeras e de todo mundo. Não entrei em vagão nenhum!”",
+     note:"Miguel carrega mala o dia todo e conhece cada vagão."},
+    {name:"Dra. Sofia",role:"Médica, passageira do trem",img:"assets/s5-4.jpg",
+     quote:"“Passei a viagem cuidando de um passageiro que passou mal, com a enfermeira do trem me ajudando. Nem vi mala nenhuma.”",
+     note:"A doutora viajava no mesmo vagão da Dona Beatriz."},
+    {name:"Jorge",role:"Maquinista do trem",img:"assets/s5-5.jpg",
+     quote:"“Eu não saí da locomotiva um minuto, senão o trem não anda! Pergunta para o foguista, ele estava comigo.”",
+     note:"Jorge conhece os esconderijos de todos os vagões."}
+  ],
+  culprit:1,
+  clues:[
+    {name:"Etiqueta trocada",x:29,y:84,desc:"A mala vazia tinha a etiqueta <b>colada por cima de outra</b>. Embaixo, dava para ler as iniciais bordadas: <b>“B. V.”</b> — a mala vazia pertencia a alguém com essas iniciais."},
+    {name:"Fibra de luva branca",x:55,y:76,desc:"Presa no fecho da mala vazia, uma <b>fibra de luva branca de seda</b>, daquelas que senhoras elegantes usam. Quem trocou as malas estava de luvas brancas."},
+    {name:"Perfume de rosas",x:44,y:54,desc:"O vagão de bagagens cheirava a <b>perfume caro de rosas</b>. Na plataforma, só uma passageira usava aquele perfume — dava para sentir de longe."},
+    {name:"Salto na plataforma",x:74,y:88,desc:"Na poeira da plataforma, <b>pegadas de salto alto</b> iam do vagão de passageiros até o vagão de bagagens e voltavam correndo. Alguém elegante fez uma visitinha escondida."}
+  ],
+  ending:[
+    "Era <b>Dona Beatriz</b>, a irmã do falecido! Se o testamento fosse lido, a fortuna iria para o sobrinho. Então ela trouxe uma mala azul igualzinha, vazia, e na parada da meia-noite trocou as etiquetas e as malas, de luvas brancas e salto alto.",
+    "A mala verdadeira estava escondida no compartimento dela, embaixo do banco. As iniciais “B. V.” na etiqueta, a fibra da luva e o perfume de rosas entregaram tudo. O testamento foi lido, o sobrinho recebeu o que era dele, e <b>{det}</b> fechou o último caso com um sorriso: “Cidade segura. Por enquanto…”"
+  ]
+}
+];
+
+
+/* ================= CASO DO DIA (um curtinho, muda todo dia) ================= */
+var DAILY_CASES=[
+{
+  title:"O Bolo que Sumiu", place:"🎂 PADARIA DOCE MANHÃ", img:"assets/caso1.jpg",
+  tagline:"O bolo de aniversário sumiu antes da festa!",
+  ask:"me conta: onde você estava quando o bolo de aniversário sumiu da vitrine?",
+  story:[
+    "Hoje é aniversário da Dona Marta e a padaria fez um <b>bolo gigante de chocolate</b> para a festa. Quando foram buscar o bolo na vitrine… ele tinha sumido! Só ficou o prato vazio e um cheirinho de chocolate no ar.",
+    "Três pessoas estavam na padaria. <b>{det}</b> farejou o ar e disse: “Bolo nenhum sai andando sozinho. Alguém aqui está com a boca suja de chocolate!”"
+  ],
+  suspects:[
+    {name:"Dona Marta",role:"Dona da padaria e aniversariante",img:"assets/s1-1.jpg",
+     quote:"“O bolo era para a MINHA festa! Eu estava atendendo os clientes no balcão a manhã inteira, todo mundo viu.”",
+     note:"Ela perderia o próprio bolo de aniversário. Não faz sentido."},
+    {name:"Rafa, o entregador",role:"Entrega pão de bicicleta",img:"assets/s3-4.jpg",
+     quote:"“Eu? Eu estava lá fora, consertando minha bicicleta. Nem entrei na padaria hoje, juro!”",
+     note:"Rafa adora chocolate e vive pedindo um pedaço de bolo de graça."},
+    {name:"Seu Jorge",role:"Cliente fiel da padaria",img:"assets/s2-5.jpg",
+     quote:"“Eu estava sentado na mesinha tomando café, como todo dia. Vi o bolo na vitrine e depois… puff, sumiu!”",
+     note:"Seu Jorge está de dieta e não pode comer açúcar."}
+  ],
+  culprit:1,
+  clueIcons:["🍫","👟","🚲"],
+  clues:[
+    {name:"Mancha de chocolate",x:45,y:62,desc:"No chão, atrás do balcão, uma <b>mancha de chocolate</b> e migalhas iam até a porta dos fundos. Quem pegou o bolo saiu por trás, escondido."},
+    {name:"Pegada de farinha",x:24,y:86,desc:"Na farinha derramada no chão, uma <b>pegada de tênis de corrida</b>, igualzinho ao de quem anda de bicicleta o dia todo."},
+    {name:"Sininho da bicicleta",x:84,y:64,desc:"Caído perto da porta dos fundos, um <b>sininho de bicicleta</b> quebrado. Alguém saiu correndo e derrubou o sininho no caminho."}
+  ],
+  confess:"Tá bom, fui eu! Eu estava morrendo de vontade daquele bolo de chocolate… peguei ele pela porta dos fundos e escondi na caixa da bicicleta. Mas eu não comi, juro! Só um pedacinho da pontinha…",
+  ending:[
+    "Era <b>Rafa, o entregador</b>! Ele entrou pela porta dos fundos, pegou o bolo e escondeu na caixa da bicicleta. A pegada de farinha e o sininho caído entregaram tudo.",
+    "O bolo voltou para a festa (só faltando um pedacinho da pontinha) e Dona Marta perdoou o Rafa — com a condição de ele entregar pão de graça por uma semana. <b>{det}</b> ganhou o primeiro pedaço!"
+  ]
+},
+{
+  title:"O Livro Raro", place:"📚 BIBLIOTECA DA CIDADE", img:"assets/caso2.jpg",
+  tagline:"O livro mais antigo da biblioteca desapareceu da estante!",
+  ask:"me conta: onde você estava quando o livro raro sumiu da estante?",
+  story:[
+    "A biblioteca guarda um tesouro: um <b>livro raro de 200 anos</b>, com capa de couro e letras douradas. Hoje de manhã, a estante dele estava vazia — só ficou a marquinha de poeira onde o livro ficava.",
+    "Três pessoas estavam na biblioteca. <b>{det}</b> colocou as luvas e murmurou: “Livro antigo não tem pernas. Alguém levou ele daqui.”"
+  ],
+  suspects:[
+    {name:"Bibliotecária Ana",role:"Cuida da biblioteca há 20 anos",img:"assets/s2-4.jpg",
+     quote:"“Eu estava organizando os livros infantis com as crianças da escola. Aquele livro raro é o orgulho da nossa biblioteca!”",
+     note:"Ana conhece cada livro da estante pelo nome."},
+    {name:"Professor Duarte",role:"Pesquisador de história",img:"assets/s2-1.jpg",
+     quote:"“Eu estava lendo na mesa do fundo, como sempre. Só olhei o livro raro de longe, nem toquei nele!”",
+     note:"O professor vive dizendo que aquele livro devia estar na coleção dele."},
+    {name:"Bia, a estudante",role:"Estuda na biblioteca todo dia",img:"assets/s4-3.jpg",
+     quote:"“Eu estava fazendo meu trabalho de escola no computador. Nem sabia que tinha livro raro aqui!”",
+     note:"Bia só lê livros de aventura e quadrinhos."}
+  ],
+  culprit:1,
+  clueIcons:["📖","✏️","🧤"],
+  clues:[
+    {name:"Marcador de página",x:47,y:30,desc:"Caído embaixo da estante, um <b>marcador de página de couro com as iniciais “D.”</b> gravadas. Alguém com D no nome mexeu naquela estante."},
+    {name:"Anotação esquecida",x:63,y:67,desc:"Num papelzinho caído no chão, uma anotação: <b>“capítulo 12, página 340 — perfeito para minha coleção”</b>. Quem escreveu isso queria o livro para si."},
+    {name:"Luva de pesquisador",x:14,y:50,desc:"Presa na prateleira, uma <b>luva branca de algodão</b>, daquelas que pesquisadores usam para não sujar livros antigos."}
+  ],
+  confess:"Fui eu… eu sonhava com aquele livro na minha coleção há anos. Peguei ele com a luva de pesquisador e escondi na minha pasta. O marcador com a minha inicial me entregou, né?",
+  ending:[
+    "Era <b>o Professor Duarte</b>! Ele queria o livro raro para a coleção particular dele e escondeu o livro na pasta. O marcador com a inicial “D.” e a anotação entregaram tudo.",
+    "O livro voltou para a estante, com uma redoma de vidro nova. A bibliotecária Ana agradeceu a <b>{det}</b> com um cartão de leitor honorário da biblioteca!"
+  ]
+},
+{
+  title:"O Peixe Dourado", place:"🐠 AQUÁRIO DA PRAÇA", img:"assets/caso3.jpg",
+  tagline:"O peixe mais bonito do aquário sumiu do tanque!",
+  ask:"me conta: onde você estava quando o peixe dourado sumiu do aquário?",
+  story:[
+    "O aquário da praça tem um peixe famoso: o <b>Peixe Dourado</b>, que brilha igual a ouro quando a luz bate. Hoje, o tanque dele amanheceu vazio! Só ficaram as bolhinhas subindo.",
+    "Três pessoas cuidavam do aquário. <b>{det}</b> olhou o tanque vazio e disse: “Peixe não pula para fora sozinho. Alguém pescou ele daqui.”"
+  ],
+  suspects:[
+    {name:"Seu Otávio",role:"Dono do aquário da praça",img:"assets/s3-3.jpg",
+     quote:"“O Peixe Dourado é a estrela do meu aquário! Eu estava na bilheteria vendendo ingresso a manhã toda.”",
+     note:"Sem o peixe, o aquário perde os visitantes. Ele perderia dinheiro."},
+    {name:"Lara, a tratadora",role:"Alimenta os peixes todo dia",img:"assets/s3-5.jpg",
+     quote:"“Eu alimentei todos os peixes cedinho, inclusive o Dourado. Depois fui limpar o tanque das tartarugas.”",
+     note:"Lara ama os peixes e conhece cada um pelo nome."},
+    {name:"Colecionador Vilela",role:"Coleciona peixes raros",img:"assets/s5-2.jpg",
+     quote:"“Eu só vim visitar o aquário, como qualquer pessoa. Peixes raros? Eu nem gosto tanto assim…”",
+     note:"Vilela já ofereceu muito dinheiro pelo Peixe Dourado três vezes."}
+  ],
+  culprit:2,
+  clueIcons:["🥄","🫙","💧"],
+  clues:[
+    {name:"Rede de colecionador",x:72,y:63,desc:"Escondida atrás do tanque, uma <b>redinha fina de colecionador</b>, com cabo de madeira nobre. Não é rede de tratador — é de quem coleciona peixe raro."},
+    {name:"Pote de transporte",x:22,y:44,desc:"Num cantinho, um <b>pote de vidro de transporte de peixe</b>, ainda com água e uma escaminha dourada brilhando no fundo."},
+    {name:"Pegada molhada",x:88,y:36,desc:"No chão, <b>pegadas molhadas de sapato social caro</b> iam do tanque até a saída. Quem pegou o peixe estava de sapato chique, não de bota de tratador."}
+  ],
+  confess:"Fui eu! Eu ofereci dinheiro três vezes e o Otávio não vendeu… então peguei o Peixe Dourado com minha redinha e escondi no pote de transporte. A escaminha dourada me entregou.",
+  ending:[
+    "Era <b>o Colecionador Vilela</b>! Como o dono não quis vender o Peixe Dourado, ele pescou o peixe com a redinha de colecionador e escondeu no pote de transporte, atrás do tanque.",
+    "O Peixe Dourado voltou a brilhar no aquário, e Seu Otávio colocou uma plaquinha nova: “Protegido por <b>{det}</b>, o maior detetive da cidade!”"
+  ]
+},
+{
+  title:"O Nariz do Palhaço", place:"🎪 CIRCO ALEGRIA", img:"assets/caso4.jpg",
+  tagline:"O nariz vermelho mais famoso do circo sumiu antes do show!",
+  ask:"me conta: onde você estava quando o nariz do palhaço sumiu do camarim?",
+  story:[
+    "O Circo Alegria vai estrear hoje à noite, e a estrela é o <b>Palhaço Pipoca</b>, com seu nariz vermelho gigante que apita quando aperta. Mas, na hora de se arrumar, o nariz tinha sumido do camarim!",
+    "Três pessoas estavam nos bastidores. <b>{det}</b> ouviu um apitinho bem longe e sorriu: “Nariz que apita não se esconde sozinho…”"
+  ],
+  suspects:[
+    {name:"Palhaço Pipoca",role:"A estrela do circo",img:"assets/s4-2.jpg",
+     quote:"“Sem meu nariz eu não sou ninguém! Eu estava me maquiando no espelho quando percebi que ele sumiu.”",
+     note:"Pipoca perderia o show da vida dele sem o nariz."},
+    {name:"Mágica Luna",role:"Faz truques de mágica no circo",img:"assets/s1-3.jpg",
+     quote:"“Eu estava ensaiando meu truque novo no picadeiro. Fazer nariz sumir? Isso nem é truque meu!”",
+     note:"Luna morre de ciúmes porque o Pipoca é mais famoso que ela."},
+    {name:"Seu Barnabé",role:"Dono do circo",img:"assets/s5-1.jpg",
+     quote:"“Eu estava vendendo pipoca na entrada, com a fila cheia. Quero o show acontecendo, não cancelado!”",
+     note:"Seu Barnabé ganha dinheiro com o show do Pipoca."}
+  ],
+  culprit:1,
+  clueIcons:["✨","🎩","👠"],
+  clues:[
+    {name:"Brilho de mágica",x:50,y:74,desc:"No camarim do Pipoca, o chão estava cheio de <b>purpurina dourada</b>, igualzinha à que a mágica usa nos truques dela."},
+    {name:"Cartola esquecida",x:16,y:68,desc:"Debaixo da cadeira, uma <b>cartola de mágico</b> esquecida — e de dentro dela saiu um apitinho abafado: “fiu!”."},
+    {name:"Pegada de salto",x:72,y:63,desc:"Na serragem do chão, <b>pegadas de salto alto brilhante</b> iam do camarim do Pipoca até o camarim da mágica."}
+  ],
+  confess:"Fui eu… eu estava com ciúmes do Pipoca ser a estrela. Escondi o nariz dele dentro da minha cartola para o show dele dar errado. A purpurina me entregou, né?",
+  ending:[
+    "Era <b>a Mágica Luna</b>! Com ciúmes do sucesso do Pipoca, ela escondeu o nariz vermelho dentro da própria cartola. A purpurina dourada e o apitinho entregaram tudo.",
+    "O nariz voltou para o Pipoca, o show foi um sucesso e a Luna pediu desculpas — e ganhou um número novo no circo. <b>{det}</b> assistiu da primeira fila, rindo até chorar!"
+  ]
+},
+{
+  title:"A Bicicleta da Feira", place:"🚲 FEIRA DA CIDADE", img:"assets/caso5.jpg",
+  tagline:"A bicicleta premiada sumiu bem no dia da feira!",
+  ask:"me conta: onde você estava quando a bicicleta premiada sumiu da feira?",
+  story:[
+    "Na feira da cidade, o prêmio do sorteio era uma <b>bicicleta novinha, azul brilhante</b>. Ela ficou exposta no meio da feira, com um laço vermelho gigante. Na hora do sorteio… a bicicleta tinha sumido!",
+    "Três pessoas estavam perto do prêmio. <b>{det}</b> olhou o laço vermelho caído no chão e disse: “Bicicleta não pedala sozinha. Alguém saiu pedalando com ela.”"
+  ],
+  suspects:[
+    {name:"Dona Cida",role:"Organizadora da feira",img:"assets/s5-4.jpg",
+     quote:"“Eu organizei esse sorteio com tanto carinho! Estava no palco chamando o público pelo microfone.”",
+     note:"Dona Cida perderia a confiança de todo mundo se o prêmio sumisse."},
+    {name:"Tonho, o feirante",role:"Vende frutas na feira",img:"assets/s3-1.jpg",
+     quote:"“Eu estava na minha barraca vendendo laranja, com fila de cliente. Nem cheguei perto da bicicleta!”",
+     note:"Tonho sonha com uma bicicleta nova para entregar frutas."},
+    {name:"Gabi, a ciclista",role:"Campeã de corrida de bicicleta",img:"assets/s2-4.jpg",
+     quote:"“Eu já tenho minha bicicleta de corrida, não preciso de outra. Estava tomando caldo de cana com minhas amigas.”",
+     note:"Gabi já tem três bicicletas em casa."}
+  ],
+  culprit:1,
+  clueIcons:["🍊","🎀","🛞"],
+  clues:[
+    {name:"Casca de laranja",x:29,y:84,desc:"Perto de onde a bicicleta estava, <b>cascas de laranja fresquinhas</b> e um cheiro forte de fruta. Quem pegou a bicicleta mexe com laranja o dia todo."},
+    {name:"Laço cortado",x:55,y:76,desc:"O laço vermelho gigante estava <b>cortado com faca de feirante</b>, daquelas bem afiadas de cortar fruta."},
+    {name:"Rastro de pneu",x:44,y:54,desc:"Na terra da feira, um <b>rastro de pneu novo</b> ia até a barraca de frutas e parava atrás das caixas de laranja."}
+  ],
+  confess:"Fui eu… eu sonhava com aquela bicicleta para entregar minhas frutas. Cortei o laço com minha faca e escondi ela atrás das caixas de laranja. O rastro do pneu me entregou.",
+  ending:[
+    "Era <b>Tonho, o feirante</b>! Ele cortou o laço com a faca de cortar fruta e escondeu a bicicleta atrás das caixas de laranja da barraca dele. As cascas de laranja e o rastro do pneu entregaram tudo.",
+    "A bicicleta voltou para o sorteio, e adivinha quem ganhou no sorteio de verdade? O próprio Tonho! Ele chorou de alegria e agradeceu a <b>{det}</b> com uma caixa de laranjas."
+  ]
+},
+{
+  title:"O Troféu da Escola", place:"🏆 ESCOLA CENTRAL", img:"assets/escritorio.jpg",
+  tagline:"O troféu do campeonato sumiu da vitrine da escola!",
+  ask:"me conta: onde você estava quando o troféu sumiu da vitrine da escola?",
+  story:[
+    "O time da escola ganhou o campeonato e o <b>troféu dourado</b> ficou exposto na vitrine do corredor. Hoje de manhã, a vitrine estava aberta e o troféu tinha sumido!",
+    "Três pessoas estavam na escola cedinho. <b>{det}</b> olhou a vitrine vazia e disse: “Troféu não sai correndo sozinho. Alguém aqui quer ser campeão sem jogar.”"
+  ],
+  suspects:[
+    {name:"Diretora Paula",role:"Diretora da escola",img:"assets/s1-5.jpg",
+     quote:"“Eu estava na minha sala organizando a festa da vitória. Esse troféu é o orgulho da nossa escola!”",
+     note:"A diretora perderia o orgulho da escola inteira."},
+    {name:"Capitão Leo",role:"Capitão do time vencedor",img:"assets/s1-2.jpg",
+     quote:"“Eu ganhei esse troféu jogando! Estava treinando na quadra com o time a manhã toda.”",
+     note:"Leo já é o dono do troféu junto com o time."},
+    {name:"Rafael, do time rival",role:"Perdeu a final do campeonato",img:"assets/s4-2.jpg",
+     quote:"“Eu? Eu só vim buscar meu caderno esquecido. Troféu? Nem vi troféu nenhum…”",
+     note:"Rafael perdeu a final e ficou muito bravo com a derrota."}
+  ],
+  culprit:2,
+  clueIcons:["👟","🧢","🏅"],
+  clues:[
+    {name:"Pegada de chuteira",x:45,y:62,desc:"No corredor, <b>pegadas de chuteira com terra do campo</b> iam da vitrine até a sala do time rival. Chuteira suja de quem jogou a final."},
+    {name:"Boné esquecido",x:24,y:86,desc:"Debaixo da vitrine, um <b>boné azul do time rival</b> esquecido. Alguém do outro time esteve ali cedinho."},
+    {name:"Fita do troféu",x:84,y:64,desc:"Presa na porta da sala do time rival, um pedacinho da <b>fita dourada que enfeitava o troféu</b>."}
+  ],
+  confess:"Fui eu… eu fiquei com muita raiva de perder a final. Peguei o troféu cedinho e escondi no armário do nosso time. Meu boné esquecido me entregou.",
+  ending:[
+    "Era <b>Rafael, do time rival</b>! Com raiva da derrota na final, ele pegou o troféu e escondeu no armário do time dele. O boné azul e as pegadas de chuteira entregaram tudo.",
+    "O troféu voltou para a vitrine, Rafael pediu desculpas e os dois times fizeram as pazes com um jogo amistoso. <b>{det}</b> foi o juiz da partida!"
+  ]
+},
+{
+  title:"O Gato do Vizinho", place:"🐱 RUA DAS FLORES", img:"assets/mapa.jpg",
+  tagline:"O gato mais famoso da rua sumiu do quintal!",
+  ask:"me conta: onde você estava quando o gato Mingau sumiu do quintal?",
+  story:[
+    "O gato <b>Mingau</b> é o xodó da Rua das Flores: branco, gordinho e com uma coleira de sininho. Hoje, ele sumiu do quintal da Dona Rosa! Só ficou a tigelinha de leite cheia.",
+    "Três vizinhos estavam na rua. <b>{det}</b> ouviu um sininho bem fraquinho ao longe e disse: “Gato com sininho não some em silêncio. Alguém escondeu o Mingau.”"
+  ],
+  suspects:[
+    {name:"Dona Rosa",role:"Dona do gato Mingau",img:"assets/s4-5.jpg",
+     quote:"“O Mingau é meu filhinho! Eu estava regando as flores do jardim quando percebi que ele sumiu.”",
+     note:"Dona Rosa ama o Mingau mais que tudo."},
+    {name:"Seu Antenor",role:"Vizinho que reclama do gato",img:"assets/s2-3.jpg",
+     quote:"“Aquele gato vivia dormindo no meu carro! Mas eu não fiz nada com ele, estava varrendo a calçada.”",
+     note:"Seu Antenor vivia reclamando das patinhas do Mingau no carro."},
+    {name:"Lili, a vizinha",role:"Adora animais",img:"assets/s2-4.jpg",
+     quote:"“Eu amo o Mingau! Estava andando de patins na rua e não vi ele em lugar nenhum.”",
+     note:"Lili sempre dá petisco para o Mingau."}
+  ],
+  culprit:1,
+  clueIcons:["🐾","🔔","🥛"],
+  clues:[
+    {name:"Patinhas de tinta",x:45,y:62,desc:"No chão, <b>patinhas brancas de tinta fresca</b> iam do quintal da Dona Rosa até a garagem do vizinho que pintou o portão hoje."},
+    {name:"Sininho na garagem",x:24,y:86,desc:"Perto da garagem do Seu Antenor, dava para ouvir um <b>sininho fraquinho: “trim, trim”</b>, vindo de dentro de uma caixa."},
+    {name:"Pelo branco no carro",x:84,y:64,desc:"No capô do carro do Seu Antenor, <b>pelos brancos e uma marquinha de patinha</b> — o Mingau esteve ali há pouquinho tempo."}
+  ],
+  confess:"Fui eu… o Mingau dormia no meu carro todo dia e deixava patinha em tudo. Escondi ele numa caixa na garagem só para ele aprender. Mas ele ficou miando e eu já estava arrependido…",
+  ending:[
+    "Era <b>Seu Antenor</b>! Cansado das patinhas do Mingau no carro, ele escondeu o gato numa caixa na garagem. As patinhas de tinta e o sininho entregaram tudo.",
+    "O Mingau voltou para o colo da Dona Rosa, e Seu Antenor ganhou uma capinha para proteger o carro. No fim, ele até fez carinho no Mingau. <b>{det}</b> resolveu mais um caso!"
+  ]
+}
+];
+var DAILY_KEY=(function(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()})();
+var DAILY_DATE_LABEL=(function(){
+  try{return new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}
+  catch(e){return "hoje"}
+})();
+var dailyCase=(function(){
+  var d=new Date();
+  var dayNum=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/86400000);
+  var tpl=DAILY_CASES[((dayNum%DAILY_CASES.length)+DAILY_CASES.length)%DAILY_CASES.length];
+  var c=JSON.parse(JSON.stringify(tpl));
+  c.daily=true;c.pin=[50,50];c.tag="Caso do dia";
+  return c;
+})();
+CASES.push(dailyCase);
+var DAILY_IDX=CASES.length-1;
+
+/* ================= ESTADO ================= */
+var state={
+  det:null, playerName:"", caseIdx:-1,
+  solved:{}, bestStars:{},
+  found:{}, seen:{}, wrong:{}, accuseSel:-1,
+  timing:{}, bonus:{}, boardLinks:{}, boardDone:{},
+  lieGuess:{}, finger:{}, boardReturn:"scr-case"
+};
+function blankRun(i){
+  var c=CASES[i];
+  state.found[i]=c.clues.map(function(){return false});
+  state.seen[i]=c.suspects.map(function(){return false});
+  state.wrong[i]=[];
+  state.bonus[i]=0;
+  state.boardLinks[i]=c.clues.map(function(){return null});
+  state.boardDone[i]=false;
+  state.lieGuess[i]={};
+  state.finger[i]={done:false,tries:0,sel:-1};
+  if(!state.timing[i])state.timing[i]={accum:0,startedAt:0,bestTime:0,bestPoints:0,lastTime:0,lastPoints:0};
+  else{state.timing[i].accum=0;state.timing[i].startedAt=0}
+}
+CASES.forEach(function(c,i){blankRun(i)});
+
+/* ===== SALVAR O DETETIVE E O PROGRESSO ===== */
+var SAVE_KEY="pistas-do-crime-save-v6";
+function saveGame(){
+  try{
+    var data={det:state.det,playerName:state.playerName,solved:{},bestStars:state.bestStars,
+      bestTime:{},bestPoints:{},dailyKey:DAILY_KEY};
+    for(var i=0;i<CASES.length;i++){
+      data.solved[i]=!!state.solved[i];
+      data.bestTime[i]=state.timing[i].bestTime||0;
+      data.bestPoints[i]=state.timing[i].bestPoints||0;
+    }
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return;
+    var data=JSON.parse(raw);
+    if(data.det&&DETECTIVES[data.det])state.det=data.det;
+    if(data.playerName)state.playerName=String(data.playerName).slice(0,24);
+    state.bestStars=data.bestStars||{};
+    for(var i=0;i<CASES.length;i++){
+      if(data.solved&&data.solved[i])state.solved[i]=true;
+      if(data.bestTime&&data.bestTime[i])state.timing[i].bestTime=data.bestTime[i];
+      if(data.bestPoints&&data.bestPoints[i])state.timing[i].bestPoints=data.bestPoints[i];
+    }
+    if(data.dailyKey!==DAILY_KEY){ /* virou o dia: caso novo, zera só o do dia */
+      delete state.solved[DAILY_IDX];
+      delete state.bestStars[DAILY_IDX];
+      state.timing[DAILY_IDX].bestTime=0;
+      state.timing[DAILY_IDX].bestPoints=0;
+    }
+  }catch(e){}
+}
+loadGame();
+function progressPct(){ /* % dos 5 casos principais já resolvidos */
+  var n=0;for(var i=0;i<5;i++)if(state.solved[i])n++;
+  return n*20;
+}
+function progressTxt(){
+  var n=0;for(var i=0;i<5;i++)if(state.solved[i])n++;
+  return n+" de 5 casos resolvidos";
+}
+function renderSavedCard(){
+  var slot=$("saved-slot");
+  if(!state.det||!state.playerName){slot.innerHTML="";return}
+  var d=det(),pct=progressPct();
+  slot.innerHTML=
+    '<button class="savedcard" id="continue-btn" aria-label="Continuar jogando como '+esc(d.name)+
+      ', '+pct+' por cento do jogo resolvido">'+
+    '<img src="'+d.img+'" alt="Seu detetive salvo: '+esc(d.name)+'">'+
+    '<span class="sv"><span class="svsmall">💾 DETETIVE SALVO</span>'+
+    "<h3>"+esc(d.name)+"</h3>"+
+    '<span class="pct">'+pct+'% <small>do jogo resolvido</small></span>'+
+    '<span class="pbar" style="display:block"><i style="display:block;width:'+pct+'%"></i></span>'+
+    "<p>"+progressTxt()+" · ⭐ "+totalStars()+"/15 estrelas"+
+      (state.solved[DAILY_IDX]?" · 📅 caso de hoje resolvido ✓":" · 📅 tem caso novo hoje!")+
+      "<br><b style='color:var(--amber)'>▶ Toque aqui para continuar jogando</b></p></span></button>";
+  $("continue-btn").addEventListener("click",function(){
+    sndGood();buzz(40);
+    toast("🕵️ Bem-vindo de volta, "+det().short+"! "+progressPct()+"% resolvido");
+    renderMap();show("scr-map");
+  });
+}
+
+function det(){
+  if(!state.det)return null;
+  var b=DETECTIVES[state.det];
+  var nm=state.playerName||(b.fem?"A detetive":"O detetive");
+  return {name:nm,short:nm.split(/\s+/)[0],img:b.img,fem:b.fem};
+}
+function fill(s){return s.split("{det}").join(det()?esc(det().short):"o detetive")}
+function cur(){return CASES[state.caseIdx]}
+
+/* ================= SONS E VIBRAÇÃO ================= */
+var AC=null;
+function beep(f,d,type){
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(.14,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));
+  }catch(e){}
+}
+function sndClick(){beep(620,.07,"triangle")}
+function sndGood(){beep(660,.12,"triangle");setTimeout(function(){beep(880,.16,"triangle")},110);setTimeout(function(){beep(1320,.22,"triangle")},230)}
+function sndBad(){beep(190,.25,"sawtooth")}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+var toastT=null;
+function toast(msg){
+  var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2600);
+}
+
+/* ================= NAVEGAÇÃO ================= */
+var SCREENS=["scr-menu","scr-map","scr-case","scr-invest","scr-accuse","scr-end","scr-board","scr-rank"];
+function show(id){
+  SCREENS.forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+  window.scrollTo(0,0);
+}
+function openModal(html){$("sheet").innerHTML=html;$("modal").classList.remove("hidden");$("sheet").scrollTop=0}
+function closeModal(){$("modal").classList.add("hidden")}
+$("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeModal()});
+
+/* intro */
+var introDone=false;
+function endIntro(){if(introDone)return;introDone=true;var i=$("intro");i.style.transition="opacity .35s";i.style.opacity="0";setTimeout(function(){i.remove()},380)}
+$("intro").addEventListener("click",endIntro);
+setTimeout(endIntro,2100);
+
+/* ================= ESCOLHA DO DETETIVE ================= */
+function pickDet(key){
+  state.det=key;sndClick();buzz(30);
+  var fem=DETECTIVES[key].fem;
+  openModal(
+    '<img class="profimg" style="aspect-ratio:16/10" src="'+DETECTIVES[key].img+
+      '" alt="'+(fem?"A detetive":"O detetive")+' que você escolheu">'+
+    "<h3 style='margin-top:14px'>✏️ Qual vai ser o nome "+(fem?"da sua detetive":"do seu detetive")+"?</h3>"+
+    '<p class="sub">Pode ser o seu nome ou qualquer nome que você inventar. '+
+      "É esse nome que vai aparecer no jogo inteiro: no mapa, nas historinhas, "+
+      "nos balões de conversa e no caderno de pistas!</p>"+
+    '<form id="name-form">'+
+      '<input class="nameinput" id="player-name" type="text" maxlength="24" '+
+        'placeholder="Digite o nome aqui…" autocomplete="off" autocapitalize="words" '+
+        'enterkeyhint="go" aria-label="Nome '+(fem?"da detetive":"do detetive")+'" '+
+        'value="'+esc(state.playerName)+'">'+
+      '<button class="bigbtn" type="submit">🕵️ Começar a investigar!</button>'+
+    "</form>"+
+    '<button class="ghostbtn" id="name-back">← Escolher '+(fem?"o detetive":"a detetive")+"</button>"
+  );
+  $("name-back").addEventListener("click",function(){sndClick();closeModal()});
+  $("name-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=$("player-name").value.trim().replace(/\s+/g," ");
+    if(!v){
+      sndBad();buzz([70,40,70]);
+      toast("✏️ Digita um nome primeiro!");
+      $("player-name").focus();
+      return;
+    }
+    state.playerName=v;
+    saveGame();renderSavedCard();
+    closeModal();sndGood();buzz(40);
+    toast("🕵️ "+v+" entrou no caso!");
+    renderMap();show("scr-map");
+  });
+  setTimeout(function(){var inp=$("player-name");if(inp)inp.focus()},120);
+}
+$("pick-fem").addEventListener("click",function(){pickDet("fem")});
+$("pick-masc").addEventListener("click",function(){pickDet("masc")});
+$("change-det").addEventListener("click",function(){sndClick();pauseTimer();renderSavedCard();show("scr-menu")});
+
+/* ================= TEMPO, PONTOS E RANKING ================= */
+function fmtTime(sec){
+  sec=Math.max(0,Math.round(sec));
+  var m=Math.floor(sec/60),r=sec%60;
+  return m+":"+(r<10?"0":"")+r;
+}
+function elapsedNow(i){
+  var t=state.timing[i];if(!t)return 0;
+  return t.accum+(t.startedAt?(Date.now()-t.startedAt)/1000:0);
+}
+function startTimer(i){
+  var t=state.timing[i];
+  if(t&&!t.startedAt)t.startedAt=Date.now();
+  updateTimerChips();
+}
+function pauseTimer(){
+  if(state.caseIdx<0)return;
+  var t=state.timing[state.caseIdx];
+  if(t&&t.startedAt){t.accum+=(Date.now()-t.startedAt)/1000;t.startedAt=0}
+}
+function updateTimerChips(){
+  if(state.caseIdx<0)return;
+  var txt="⏱️ "+fmtTime(elapsedNow(state.caseIdx));
+  document.querySelectorAll(".timerchip").forEach(function(el){el.textContent=txt});
+}
+setInterval(updateTimerChips,1000);
+function starsForTime(i,sec,wrongCount){
+  var fast=CASES[i].daily?180:300, mid=CASES[i].daily?300:540;
+  var byTime=sec<=fast?3:(sec<=mid?2:1);
+  return Math.max(1,Math.min(byTime,3-wrongCount));
+}
+function pointsFor(i,sec,stars){
+  var speed=Math.max(0,Math.round((CASES[i].daily?360:660)-sec));
+  if(speed>320)speed=320;
+  return stars*250+speed+Math.max(0,state.bonus[i]||0);
+}
+function totalPoints(){
+  var t=0;for(var i=0;i<CASES.length;i++)t+=state.timing[i].bestPoints||0;return t;
+}
+var RANKS=[
+  {pts:0,medal:"🔎",title:"Detetive Novato"},
+  {pts:800,medal:"🕵️",title:"Investigador Esperto"},
+  {pts:2000,medal:"⭐",title:"Detetive Famoso"},
+  {pts:3500,medal:"🏅",title:"Mestre das Pistas"},
+  {pts:5500,medal:"👑",title:"Lenda da Cidade"},
+  {pts:7500,medal:"🏆",title:"Maior Detetive Zomaze"}
+];
+function rankNow(){
+  var pts=totalPoints(),cur=RANKS[0],next=null;
+  RANKS.forEach(function(r){if(pts>=r.pts)cur=r;else if(!next)next=r});
+  return {pts:pts,cur:cur,next:next};
+}
+function renderRank(){
+  var d=det(),r=rankNow(),pct=progressPct();
+  $("rank-pct").textContent=pct+"% resolvido";
+  var barPct=r.next?Math.min(100,Math.round((r.pts-r.cur.pts)/(r.next.pts-r.cur.pts)*100)):100;
+  var html='<div class="rankhead"><div class="medal">'+r.cur.medal+"</div>"+
+    "<h3>"+esc(d.name)+"</h3>"+
+    "<p><b style='color:var(--amber);font-size:19px'>"+esc(r.cur.title)+"</b><br>"+
+    "🏅 "+r.pts+" pontos · ⭐ "+totalStars()+"/15 estrelas<br>"+
+    "<b style='color:var(--amber);font-size:24px'>"+pct+"% do jogo resolvido</b> ("+progressTxt()+")</p>"+
+    '<div class="rankbar"><i style="width:'+barPct+'%"></i></div>'+
+    "<p>"+(r.next?("Faltam <b style='color:var(--ink)'>"+(r.next.pts-r.pts)+" pontos</b> para virar "+
+      r.next.medal+" <b style='color:var(--ink)'>"+esc(r.next.title)+"</b>! Resolva mais rápido para ganhar mais!")
+      :"Você chegou ao topo do ranking! 🎉")+"</p></div>";
+  html+='<div class="badges">'+
+    '<span class="badge">⏱️ Rápido = mais ⭐</span>'+
+    '<span class="badge">🤥 Detector certo = +20</span>'+
+    '<span class="badge">🔍 Digital certa = +150</span>'+
+    '<span class="badge">🗂️ Quadro certo = +150</span></div>';
+  for(var i=0;i<CASES.length;i++){
+    var c=CASES[i],t=state.timing[i],done=state.solved[i];
+    html+='<div class="rankrow"><img src="'+c.img+'" alt="">'+
+      "<span><h4>"+(c.daily?"📅 Caso do dia — ":"Caso "+(i+1)+" — ")+esc(c.title)+"</h4>"+
+      "<p>"+(done?(starsTxt(state.bestStars[i]||1)+" · melhor tempo ⏱️ "+fmtTime(t.bestTime))
+        :"🔴 Ainda não resolvido")+"</p></span>"+
+      '<span class="pts">'+(done?t.bestPoints+" pts":"—")+"<small>"+(done?"RESOLVIDO ✓":"ABERTO")+"</small></span></div>";
+  }
+  html+='<button class="bigbtn" id="rank-map">🗺️ Voltar ao mapa e investigar</button>';
+  $("rank-body").innerHTML=html;
+  $("rank-map").addEventListener("click",function(){sndClick();renderMap();show("scr-map")});
+}
+$("rank-btn").addEventListener("click",function(){sndClick();renderRank();show("scr-rank")});
+$("rank-back").addEventListener("click",function(){sndClick();renderMap();show("scr-map")});
+$("end-rank").addEventListener("click",function(){sndClick();renderRank();show("scr-rank")});
+
+/* ================= MAPA ================= */
+function totalStars(){var t=0;for(var i=0;i<5;i++)t+=state.bestStars[i]||0;return t}
+function solvedCount(){var n=0;for(var i=0;i<5;i++)if(state.solved[i])n++;return n}
+function starsTxt(n){var s="";for(var i=0;i<3;i++)s+=i<n?"⭐":"☆";return s}
+
+function renderMap(){
+  var d=det(),pct=progressPct(),r=rankNow();
+  $("profilebar").innerHTML='<img src="'+d.img+'" alt="Seu detetive: '+esc(d.name)+'">'+
+    '<div class="pv"><span style="color:var(--amber);font-weight:900;font-size:12px;letter-spacing:1px">💾 DETETIVE SALVO</span>'+
+    "<h3>🕵️ "+esc(d.name)+"</h3>"+
+    '<div class="pct">'+pct+'% <small>do jogo resolvido</small></div>'+
+    '<div class="pbar"><i style="display:block;width:'+pct+'%"></i></div>'+
+    "<p>"+progressTxt()+" · "+r.cur.medal+" "+esc(r.cur.title)+"</p></div>";
+  $("star-chip").textContent="⭐ "+totalStars()+"/15";
+  $("points-chip").textContent="🏅 "+totalPoints()+" pontos";
+  var dc=dailyCase,ddone=state.solved[DAILY_IDX];
+  $("daily-slot").innerHTML=
+    '<button class="dailycard" id="daily-btn" aria-label="Caso do dia: '+esc(dc.title)+'">'+
+    '<span class="dicon">📅</span><span><h3>Caso do dia — '+esc(dc.title)+"</h3>"+
+    '<div class="dplace">'+esc(dc.place)+" · "+esc(DAILY_DATE_LABEL)+"</div>"+
+    "<p>"+esc(dc.tagline)+" Um caso curtinho e novo todo dia!</p></span>"+
+    '<span class="dst">'+(ddone?starsTxt(state.bestStars[DAILY_IDX]||1)+"<small>HOJE ✓</small>":"🔴<small>NOVO HOJE</small>")+"</span></button>";
+  $("daily-btn").addEventListener("click",function(){openCase(DAILY_IDX)});
+  $("trophy").classList.toggle("hidden",solvedCount()<5);
+  $("trophy").innerHTML="🏆 Você resolveu os 5 casos!<br>"+
+    esc(det().short)+" é oficialmente "+(det().fem?"a maior detetive":"o maior detetive")+
+    " da cidade. Pode jogar de novo para ganhar todas as estrelas!";
+
+  var box=$("mapbox");
+  box.querySelectorAll(".pin").forEach(function(p){p.remove()});
+  CASES.slice(0,5).forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="pin"+(state.solved[i]?" done":"");
+    b.style.left=c.pin[0]+"%";b.style.top=c.pin[1]+"%";
+    b.setAttribute("aria-label","Caso "+(i+1)+": "+c.title+" em "+c.tag);
+    b.innerHTML='<span class="tag">'+esc(c.tag)+'</span><span class="dot"><i>'+(state.solved[i]?"✓":(i+1))+"</i></span>";
+    b.addEventListener("click",function(){openCase(i)});
+    box.appendChild(b);
+  });
+
+  var list=$("caselist");list.innerHTML="";
+  CASES.slice(0,5).forEach(function(c,i){
+    var b=document.createElement("button");
+    b.className="casecard";
+    b.innerHTML='<img src="'+c.img+'" alt="">'+
+      "<span><h3>Caso "+(i+1)+" — "+esc(c.title)+"</h3>"+
+      '<div class="place">'+esc(c.place)+"</div><p>"+esc(c.tagline)+"</p></span>"+
+      '<span class="st">'+(state.solved[i]?starsTxt(state.bestStars[i]||1)+"<small>RESOLVIDO</small>":"🔴<small>ABERTO</small>")+"</span>";
+    b.addEventListener("click",function(){openCase(i)});
+    list.appendChild(b);
+  });
+}
+
+/* ================= CASO: HISTORINHA + SUSPEITOS ================= */
+function openCase(i){
+  pauseTimer();
+  state.caseIdx=i;sndClick();
+  if(state.solved[i])blankRun(i); /* jogar de novo para tentar mais estrelas e pontos */
+  var c=cur();
+  $("case-num").textContent=c.daily?"📅 Caso do dia":"Caso "+(i+1)+" de 5";
+  $("sus-title").textContent="👥 Os "+c.suspects.length+" suspeitos";
+  startTimer(i);
+  $("case-img").src=c.img;$("case-img").alt="Cena do caso: "+c.title;
+  $("case-place").textContent=c.place;
+  $("case-title").textContent=c.title;
+  $("case-story").innerHTML=c.story.map(function(p){return "<p>"+fill(p)+"</p>"}).join("");
+  renderSuspects();
+  show("scr-case");
+}
+function renderSuspects(){
+  var c=cur(),grid=$("susgrid");grid.innerHTML="";
+  c.suspects.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.className="suscard";
+    var lie=state.lieGuess[state.caseIdx][i];
+    b.innerHTML=(state.seen[state.caseIdx][i]?'<span class="seen">'+(lie===undefined?"✓ ouviu":(lie?"🤥 mentiu!":"✓ verdade"))+"</span>":"")+
+      '<img src="'+s.img+'" alt="Retrato de '+esc(s.name)+'">'+
+      '<div class="sb"><h3>'+esc(s.name)+'</h3><div class="role">'+esc(s.role)+"</div></div>"+
+      '<div class="talk">💬 Conversar</div>';
+    b.addEventListener("click",function(){talkSuspect(i)});
+    grid.appendChild(b);
+  });
+}
+/* ================= BALÕES DE CONVERSA ================= */
+var CASE_ASK=[
+  "me conta: onde você estava quando a luz apagou na festa, bem na hora do parabéns?",
+  "me conta: onde você estava na noite em que o quadro sumiu do museu?",
+  "me conta: onde você estava na noite em que a caixa das moedas de ouro foi aberta?",
+  "me conta: onde você estava no intervalo da peça, quando a coroa sumiu do camarim?",
+  "me conta: onde você estava quando o trem parou à meia-noite e a mala foi trocada?"
+];
+var FOLLOW_Q=[
+  "Hmm… e tem alguém que pode confirmar isso que você está dizendo?",
+  "Entendi. E você viu ou ouviu alguma coisa estranha naquela hora?",
+  "Certo… mas me diz uma coisa: quem você acha que fez isso?",
+  "Anotado no meu caderno. Mais alguma coisa que eu devia saber?",
+  "Interessante… você notou alguém nervoso ou agindo esquisito?"
+];
+var SECOND_A=[
+  "Foi exatamente assim, pode perguntar pra quem quiser. Eu não tenho nada a esconder!",
+  "Eu já contei isso mil vezes… mas conto de novo, porque é a verdade.",
+  "Olha, eu também quero que peguem o culpado. Isso está acabando com todo mundo aqui.",
+  "É só isso que eu sei, juro. Se eu lembrasse de mais alguma coisa, eu contava.",
+  "Pode investigar à vontade. Quem não deve, não teme!"
+];
+var CONFESS=[
+  "Tá bom, fui eu! A minha loja estava cheia de dívidas… eu apaguei a luz, peguei o diamante com a minha ferramenta de joalheiro e abri a janela pra parecer fuga. Como você descobriu?!",
+  "Fui eu… eu pintei a cópia durante a restauração, voltei à noite com meu crachá e troquei os quadros. O fio do meu lenço vermelho me entregou, né?",
+  "Fui eu! Eu tinha desviado dinheiro do armazém e precisava repor antes da fiscalização. Troquei o ouro pelas moedas falsas… e o carimbo com a hora me entregou.",
+  "Fui eu, pronto! Eu morria de inveja da Helena com o papel principal. Roubei a coroa e joguei o lenço dela no palco pra culpar ela. Mas o botão do meu smoking ficou lá…",
+  "Fui eu… se o testamento fosse lido, a fortuna ia pro meu sobrinho. Troquei as malas de luvas brancas e salto alto. As iniciais na etiqueta me entregaram."
+];
+function bubbleHtml(who,text,sus){
+  if(who==="think"){
+    return '<div class="msg think pop"><div class="bubble"><span class="who">💭 '+esc(det().short)+
+      " pensa</span>"+esc(text)+"</div></div>";
+  }
+  if(who==="det"){
+    return '<div class="msg det pop"><img class="av" src="'+det().img+'" alt="">'+
+      '<div class="bubble"><span class="who">🕵️ '+esc(det().name)+"</span>"+esc(text)+"</div></div>";
+  }
+  return '<div class="msg sus pop"><img class="av" src="'+sus.img+'" alt="">'+
+    '<div class="bubble"><span class="who">'+esc(sus.name)+"</span>"+esc(text)+"</div></div>";
+}
+function nervousSuspect(){
+  /* um inocente também fica nervoso, para o detector não entregar tudo sozinho */
+  var c=cur();
+  for(var k=0;k<c.suspects.length;k++){
+    var idx=(state.caseIdx*2+k+1)%c.suspects.length;
+    if(idx!==c.culprit)return idx;
+  }
+  return -1;
+}
+function showLieDetector(i,s,btn,scrollSheet){
+  var chat=$("chat");
+  var isLying=(i===cur().culprit);
+  var nervous=isLying?3:(i===nervousSuspect()?2:1); /* 1 calmo, 2 nervoso, 3 mentindo */
+  var already=state.lieGuess[state.caseIdx][i]!==undefined;
+  var wave=nervous===3?"0,29 26,29 34,6 42,52 50,29 74,29 82,4 90,54 98,29 124,29 132,8 140,50 148,29 190,29"
+    :nervous===2?"0,29 34,29 42,16 50,42 58,29 96,29 104,14 112,44 120,29 190,29"
+    :"0,29 44,29 52,22 60,36 68,29 118,29 126,23 134,35 142,29 190,29";
+  var wrap=document.createElement("div");
+  wrap.className="liedet pop";
+  wrap.innerHTML="<h4>🤥 Detector de mentira</h4>"+
+    "<p>"+esc(det().short)+" ligou o detector em "+esc(s.name.split(" ")[0])+
+    ". Olhe o coração batendo na telinha: ele está falando a <b>verdade</b> ou <b>mentindo</b>?</p>"+
+    '<svg class="ecg" viewBox="0 0 190 58" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+wave+'"/></svg>'+
+    '<div class="needle" aria-hidden="true">🧭</div>'+
+    '<div class="liebtns"><button class="truth" type="button">😇 Verdade</button>'+
+    '<button class="lie" type="button">🤥 Mentira</button></div>'+
+    '<div class="lieresult" aria-live="polite"></div>';
+  chat.appendChild(wrap);scrollSheet();
+  beep(nervous===3?980:520,.14,"triangle");buzz(nervous===3?[70,40,70]:25);
+  var needle=wrap.querySelector(".needle");
+  requestAnimationFrame(function(){
+    needle.style.transform="rotate("+(nervous===3?52:nervous===2?24:-34)+"deg)";
+  });
+  if(nervous===3)setTimeout(function(){wrap.classList.add("alarm");beep(1180,.16,"square")},650);
+  btn.disabled=true;
+  var result=wrap.querySelector(".lieresult");
+  function guess(saidLie){
+    wrap.querySelectorAll(".liebtns button").forEach(function(b){b.disabled=true});
+    var correct=(saidLie===isLying);
+    if(!already){
+      state.lieGuess[state.caseIdx][i]=isLying;
+      if(correct)state.bonus[state.caseIdx]+=20;
+    }
+    if(isLying){
+      wrap.classList.add("alarm");
+      result.innerHTML=(correct?"🎉 <b>Você acertou!</b> ":"🚨 ")+
+        "O detector <b>apitou forte</b>: o coração disparou! "+esc(s.name.split(" ")[0])+
+        " está <b>mentindo</b> 🤥"+(!already&&correct?" (+20 pontos)":"")+
+        "<br>Anota no caderno e confere com as pistas!";
+      sndBad();buzz([80,40,80]);
+    }else if(nervous===2){
+      result.innerHTML=(correct?"🎉 <b>Você acertou!</b> ":"💡 ")+
+        "O detector apitou <b>só um pouquinho</b>: "+esc(s.name.split(" ")[0])+
+        " está <b>nervoso</b>, mas falando a <b>verdade</b> 😇"+(!already&&correct?" (+20 pontos)":"");
+      sndGood();buzz(35);
+    }else{
+      result.innerHTML=(correct?"🎉 <b>Você acertou!</b> ":"💡 ")+
+        "O detector ficou <b>calminho</b>: coração tranquilo, "+esc(s.name.split(" ")[0])+
+        " está falando a <b>verdade</b> 😇"+(!already&&correct?" (+20 pontos)":"");
+      sndGood();buzz(35);
+    }
+    btn.disabled=false;scrollSheet();renderSuspectsBadgeOnly();
+  }
+  wrap.querySelector(".truth").addEventListener("click",function(){guess(false)});
+  wrap.querySelector(".lie").addEventListener("click",function(){guess(true)});
+}
+function renderSuspectsBadgeOnly(){ /* selo atualiza ao voltar para a lista */ }
+function talkSuspect(i){
+  sndClick();
+  var s=cur().suspects[i];
+  state.seen[state.caseIdx][i]=true;
+  var first=s.name.split(" ")[0];
+  var cleanQuote=s.quote.replace(/^[“"]|[”"]$/g,"");
+  var rot=(state.caseIdx+i)%5;
+  var ask=cur().ask||CASE_ASK[state.caseIdx];
+  var steps=[
+    {who:"det",text:"Boa noite, "+first+". Eu sou "+det().name+", e estou investigando este caso. "+ask},
+    {who:"sus",text:cleanQuote},
+    {who:"lie"},
+    {who:"det",text:FOLLOW_Q[rot]},
+    {who:"sus",text:SECOND_A[rot]},
+    {who:"think",text:s.note}
+  ];
+  openModal(
+    '<img class="profimg" style="aspect-ratio:16/9" src="'+s.img+'" alt="Retrato de '+esc(s.name)+'">'+
+    "<h3 style='margin-top:14px'>💬 Conversando com "+esc(s.name)+"</h3>"+
+    '<p class="sub">'+esc(s.role)+" · suspeito "+(i+1)+" de "+cur().suspects.length+"</p>"+
+    '<div class="chat" id="chat"></div>'+
+    '<button class="bigbtn" id="chat-next">▶ Começar a conversa</button>'
+  );
+  var idx=0,busy=false,chat=$("chat"),btn=$("chat-next");
+  function scrollSheet(){var sh=$("sheet");sh.scrollTop=sh.scrollHeight}
+  btn.addEventListener("click",function(){
+    if(busy)return;
+    if(idx>=steps.length){closeModal();renderSuspects();return}
+    var step=steps[idx++];
+    btn.textContent=idx>=steps.length?"Entendi, continuar ✓":"▶ Continuar a conversa";
+    if(step.who==="lie"){showLieDetector(i,s,btn,scrollSheet);return}
+    if(step.who==="sus"){
+      busy=true;
+      var t=document.createElement("div");
+      t.innerHTML='<div class="msg sus pop"><img class="av" src="'+s.img+'" alt="">'+
+        '<div class="bubble typing"><i></i><i></i><i></i></div></div>';
+      var tnode=t.firstChild;chat.appendChild(tnode);scrollSheet();
+      setTimeout(function(){
+        tnode.remove();
+        chat.insertAdjacentHTML("beforeend",bubbleHtml(step.who,step.text,s));
+        beep(740,.08,"triangle");buzz(12);scrollSheet();busy=false;
+      },620);
+    }else{
+      chat.insertAdjacentHTML("beforeend",bubbleHtml(step.who,step.text,s));
+      sndClick();scrollSheet();
+    }
+  });
+  btn.click();
+}
+$("case-back").addEventListener("click",function(){sndClick();pauseTimer();renderMap();show("scr-map")});
+$("go-invest").addEventListener("click",function(){
+  sndClick();
+  var seen=state.seen[state.caseIdx].filter(Boolean).length;
+  if(seen<cur().suspects.length)toast("💡 Dica: ouça os "+cur().suspects.length+" suspeitos e ligue o detector de mentira!");
+  renderInvest();show("scr-invest");
+});
+
+/* ================= INVESTIGAÇÃO ================= */
+function foundCount(){return state.found[state.caseIdx].filter(Boolean).length}
+function renderInvest(){
+  var c=cur();
+  $("invest-title").textContent="🔍 "+c.title;
+  $("invest-img").src=c.img;
+  var box=$("invest-box");
+  box.querySelectorAll(".hot").forEach(function(h){h.remove()});
+  c.clues.forEach(function(cl,i){
+    var b=document.createElement("button");
+    var got=state.found[state.caseIdx][i];
+    b.className="hot"+(got?" found":"");
+    b.style.left=cl.x+"%";b.style.top=cl.y+"%";
+    b.textContent=got?"✓":MG_ICON[mgType(i)];
+    b.setAttribute("aria-label",got?"Pista achada: "+cl.name:"Minigame: "+MG_NAME[mgType(i)]);
+    b.addEventListener("click",function(){
+      if(state.found[state.caseIdx][i])showClue(i);
+      else startMinigame(i);
+    });
+    box.appendChild(b);
+  });
+  var bar=$("cluebar");bar.innerHTML="";
+  c.clues.forEach(function(cl,i){
+    var d=document.createElement("div");
+    var got=state.found[state.caseIdx][i];
+    d.className="slot"+(got?" got":"");
+    d.textContent=got?"✓ "+cl.name:MG_ICON[mgType(i)]+" pista "+(i+1);
+    bar.appendChild(d);
+  });
+  var n=foundCount(),btn=$("go-accuse");
+  btn.disabled=n<c.clues.length;
+  btn.textContent=n<c.clues.length?("Ache as "+c.clues.length+" pistas para acusar ("+n+"/"+c.clues.length+")"):"⚖️ Já sei quem é! Acusar o culpado";
+}
+$("invest-back").addEventListener("click",function(){sndClick();renderSuspects();show("scr-case")});
+$("go-accuse").addEventListener("click",function(){sndClick();renderAccuse();show("scr-accuse")});
+
+/* caderno de pistas */
+function openNotebook(){
+  sndClick();
+  var c=cur(),html="<h3>📓 Caderno de "+esc(det().short)+"</h3>"+
+    '<p class="sub">'+esc(c.title)+" — pistas encontradas: "+foundCount()+"/"+c.clues.length+"</p>";
+  var any=false;
+  c.clues.forEach(function(cl,i){
+    if(state.found[state.caseIdx][i]){
+      any=true;
+      html+='<div class="note">🔍 <b>'+esc(cl.name)+":</b> "+cl.desc+"</div>";
+    }
+  });
+  if(!any)html+='<div class="note">Nenhuma pista ainda. Toque nos lugares que brilham na cena do crime!</div>';
+  c.suspects.forEach(function(su,si){
+    var lie=state.lieGuess[state.caseIdx][si];
+    if(lie!==undefined)html+='<div class="note">🤥 <b>Detector:</b> '+esc(su.name)+
+      (lie?" estava <b>mentindo</b>!":" falou a verdade.")+"</div>";
+  });
+  if(state.finger[state.caseIdx].done)
+    html+='<div class="note">🔍 <b>Impressão digital:</b> a digital da cena bate com a de <b>'+
+      esc(c.suspects[c.culprit].name)+"</b>!</div>";
+  if(state.boardDone[state.caseIdx])
+    html+='<div class="note">🗂️ <b>Quadro de pistas:</b> todas as ligações conferidas e certas!</div>';
+  html+='<button class="bigbtn" id="m-close">Fechar o caderno</button>';
+  openModal(html);
+  $("m-close").addEventListener("click",closeModal);
+}
+$("notebook-btn").addEventListener("click",openNotebook);
+$("notebook-btn2").addEventListener("click",openNotebook);
+
+/* ================= MINIGAMES DE INVESTIGAÇÃO ================= */
+var MG_TYPES=["puzzle","trash","flash","brush","tracks"];
+var MG_ICON={puzzle:"🧩",trash:"🗑️",flash:"🔦",brush:"🖌️",tracks:"👣"};
+var MG_NAME={puzzle:"Quebra-cabeça da foto",trash:"Vasculhar o lixo",flash:"Lanterna no escuro",
+  brush:"Pincel na poeira",tracks:"Seguir as pegadas"};
+function mgType(i){return MG_TYPES[(i+state.caseIdx)%MG_TYPES.length]}
+var CLUE_ICONS=[
+  ["🧵","🪟","🛠️","👠"],
+  ["🧣","🖌️","🪪","📹"],
+  ["🪙","🏷️","🔐","🟣"],
+  ["🔘","👞","💌","🧴"],
+  ["🧳","🧤","🌹","👠"]
+];
+var TRASH_PLACE=["a lixeira da biblioteca","a lata de lixo do museu","o tambor de lixo do porto",
+  "a lixeira do camarim","a lixeira da plataforma"];
+var JUNK=[
+  [["🍾","garrafa"],["🧻","guardanapo"],["🍰","bolo"],["🕯️","vela"],["📄","papel"],["🍇","uvas"],["🎀","fita"],["🧀","queijo"]],
+  [["🎨","tubo de tinta"],["🧽","esponja"],["📄","papel"],["🥤","copo"],["🧦","pano"],["🔩","parafuso"],["🍌","casca"],["🗞️","jornal"]],
+  [["🐟","peixe"],["🪢","corda"],["🥫","lata"],["🍾","garrafa"],["🦀","caranguejo"],["🧤","luva"],["📦","papelão"],["🪣","balde"]],
+  [["💄","batom"],["🎭","máscara"],["🧦","meia"],["📄","roteiro"],["🌹","rosa murcha"],["🍬","bala"],["🧴","spray"],["🎀","fita"]],
+  [["🎫","bilhete"],["🧣","cachecol"],["🥪","sanduíche"],["🗞️","jornal"],["🧤","luva"],["🍎","maçã"],["📄","papel"],["🥤","copo"]]
+];
+function clueIcon(i){
+  var c=cur();
+  if(c.clueIcons&&c.clueIcons[i])return c.clueIcons[i];
+  return (CLUE_ICONS[state.caseIdx]||["🔍","🔍","🔍","🔍"])[i]||"🔍";
+}
+function startMinigame(i){
+  var t=mgType(i);
+  if(t==="puzzle")startPuzzle(i);
+  else if(t==="trash")startTrash(i);
+  else if(t==="flash")startFlash(i);
+  else if(t==="brush")startBrush(i);
+  else startTracks(i);
+}
+function mgHeader(i,title,sub){
+  return "<h3>"+title+"</h3>"+'<p class="sub">'+sub+"</p>";
+}
+function collectBtn(i){
+  return '<button class="bigbtn hidden" id="mg-collect">🔍 Pegar a pista!</button>'+
+    '<div class="pzrow"><button id="mg-quit">Voltar para a cena</button></div>';
+}
+function wireMg(i){
+  $("mg-quit").addEventListener("click",function(){closeModal();renderInvest()});
+  $("mg-collect").addEventListener("click",function(){solveClue(i)});
+}
+function revealCollect(statusText){
+  var st=$("mg-status");if(st&&statusText)st.innerHTML=statusText;
+  var b=$("mg-collect");b.classList.remove("hidden");
+  sndGood();buzz([60,40,60]);
+  var sh=$("sheet");sh.scrollTop=sh.scrollHeight;
+}
+
+/* --- 🗑️ Vasculhar o lixo: tirar coisa por coisa --- */
+function startTrash(i){
+  sndClick();buzz(25);
+  var items=(cur().junk||JUNK[state.caseIdx]||JUNK[0]).slice();
+  var pos=[[24,26,-9],[72,22,7],[48,38,-5],[20,55,8],[80,52,-8],[38,68,6],[66,76,-6],[50,88,9]];
+  var phrases=["Eca! Nada aqui… continua tirando!","Hmm, só lixo por enquanto…",
+    "Tirando, tirando… o culpado escondeu algo aqui, eu sinto!","Quase lá, continua cavando!",
+    "Isso! Vai tirando tudo!","Falta pouco, detetive!","Só mais um pouquinho…"];
+  var html=mgHeader(i,"🗑️ Vasculhar o lixo",
+    "O culpado jogou alguma coisa em <b>"+(cur().trashPlace||TRASH_PLACE[state.caseIdx]||"a lixeira")+
+    "</b>! Toque em cada coisa para tirar do lixo, uma por uma, até achar a pista escondida no fundo.")+
+    '<div class="mgbox pile" id="mgbox"><div class="binbg">🗑️</div>'+
+    '<div class="cluepeek" id="cluepeek">'+clueIcon(i)+"</div>";
+  items.forEach(function(it,k){
+    html+='<button class="junk" data-k="'+k+'" style="left:'+pos[k][0]+"%;top:"+pos[k][1]+
+      "%;--r:"+pos[k][2]+"deg;z-index:"+(10+k)+'">'+it[0]+" "+esc(it[1])+"</button>";
+  });
+  html+='</div><p class="mgstatus" id="mg-status">🕵️ '+esc(det().short)+
+    ": “Vamos vasculhar… tira uma coisa de cada vez!” ("+items.length+" coisas no lixo)</p>"+
+    collectBtn(i);
+  openModal(html);wireMg(i);
+  var left=items.length;
+  $("mgbox").querySelectorAll(".junk").forEach(function(b){
+    b.addEventListener("click",function(){
+      if(b.classList.contains("toss"))return;
+      b.classList.add("toss");left--;
+      beep(380+Math.random()*240,.09,"triangle");buzz(18);
+      setTimeout(function(){b.remove()},400);
+      if(left>0){
+        $("mg-status").innerHTML="🕵️ "+esc(det().short)+": “"+phrases[Math.min(phrases.length-1,items.length-left-1)]+
+          "” (faltam "+left+" coisa"+(left>1?"s":"")+")";
+      }else{
+        $("cluepeek").classList.add("show");
+        revealCollect("🎉 <b>Achou!</b> No fundo do lixo estava escondida a pista! "+
+          esc(det().short)+": “Eu sabia! O culpado tentou se livrar disso…”");
+      }
+    });
+  });
+}
+
+/* --- 🔦 Lanterna no escuro --- */
+function startFlash(i){
+  sndClick();buzz(25);
+  var c=cur(),cl=c.clues[i],o=cropOrigin(cl);
+  var tx=24+((cl.x*7+state.caseIdx*17+i*11)%52);
+  var ty=24+((cl.y*5+state.caseIdx*13+i*19)%52);
+  openModal(
+    mgHeader(i,"🔦 Lanterna no escuro",
+      "Apagaram a luz deste canto da cena! Arraste o dedo para mover a lanterna de "+
+      esc(det().short)+" e ache onde a pista está brilhando escondida.")+
+    '<div class="mgbox" id="mgbox">'+
+      '<div class="flashbase" style="background-image:url('+c.img+");background-position:"+
+        (o.x/58*100)+"% "+(o.y/58*100)+'%"></div>'+
+      '<div class="flashtarget" id="flashtarget" style="left:'+tx+"%;top:"+ty+'%">'+
+        clueIcon(i)+"</div>"+
+      '<div class="darkveil" id="darkveil"></div>'+
+    '</div><p class="mgstatus" id="mg-status">🔦 Mova a lanterna… está frio 🥶</p>'+
+    collectBtn(i)
+  );
+  wireMg(i);
+  var box=$("mgbox"),veil=$("darkveil"),target=$("flashtarget"),found=false;
+  function move(e){
+    if(found)return;
+    var r=box.getBoundingClientRect();
+    var px=(e.clientX-r.left)/r.width*100,py=(e.clientY-r.top)/r.height*100;
+    veil.style.setProperty("--fx",px+"%");veil.style.setProperty("--fy",py+"%");
+    var dx=(px-tx)/100*r.width,dy=(py-ty)/100*r.height;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    target.style.opacity=dist<115?String(Math.max(0,1-dist/115)):"0";
+    var st=$("mg-status");
+    if(dist<54){
+      found=true;target.style.opacity="1";veil.style.opacity="0";
+      revealCollect("🎉 <b>A lanterna achou!</b> A pista estava escondida no escuro. "+
+        esc(det().short)+": “Te peguei!”");
+    }else if(dist<95)st.textContent="🌡️ Fervendo! Está bem pertinho da lanterna! 🔥";
+    else if(dist<150)st.textContent="🌡️ Quente… continua procurando por aí!";
+    else if(dist<220)st.textContent="🌡️ Morno… a pista não está longe.";
+    else st.textContent="🔦 Frio 🥶… move a lanterna para outro canto.";
+  }
+  box.addEventListener("pointerdown",function(e){box.setPointerCapture(e.pointerId);move(e)});
+  box.addEventListener("pointermove",function(e){if(e.buttons||e.pointerType==="touch")move(e)});
+}
+
+/* --- 🖌️ Pincel na poeira: esfregar para revelar a foto --- */
+function startBrush(i){
+  sndClick();buzz(25);
+  var c=cur(),cl=c.clues[i],o=cropOrigin(cl);
+  openModal(
+    mgHeader(i,"🖌️ Pincel na poeira",
+      "Tem uma foto escondida debaixo de uma camada grossa de poeira! Passe o dedo "+
+      "esfregando, como um pincel de detetive, até revelar a foto da pista.")+
+    '<div class="mgbox" id="mgbox">'+
+      '<div class="flashbase" style="background-image:url('+c.img+");background-position:"+
+        (o.x/58*100)+"% "+(o.y/58*100)+'%"></div>'+
+      '<canvas class="brushcv" id="brushcv"></canvas>'+
+    '</div><div class="progress"><i id="mg-prog"></i></div>'+
+    '<p class="mgstatus" id="mg-status">🖌️ Esfrega, esfrega… poeira revelada: 0%</p>'+
+    collectBtn(i)
+  );
+  wireMg(i);
+  var box=$("mgbox"),cv=$("brushcv");
+  var W=box.clientWidth||340,H=box.clientHeight||332;
+  cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d");
+  var grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,"#8a7a5c");grad.addColorStop(1,"#5d5138");
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  for(var k=0;k<900;k++){
+    ctx.fillStyle=Math.random()>.5?"rgba(255,240,200,.25)":"rgba(40,30,15,.3)";
+    ctx.beginPath();ctx.arc(Math.random()*W,Math.random()*H,1+Math.random()*2.4,0,7);ctx.fill();
+  }
+  ctx.fillStyle="rgba(43,33,19,.85)";
+  ctx.font="900 21px Nunito,sans-serif";ctx.textAlign="center";
+  ctx.fillText("🖌️ passe o dedo aqui",W/2,H/2);
+  var done=false,lastCheck=0;
+  function erase(e){
+    if(done)return;
+    var r=cv.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
+    ctx.globalCompositeOperation="destination-out";
+    ctx.beginPath();ctx.arc(x,y,40,0,7);ctx.fill();
+    var now=Date.now();
+    if(now-lastCheck<140)return;
+    lastCheck=now;
+    try{
+      var data=ctx.getImageData(0,0,W,H).data,clear=0,total=0;
+      for(var p=3;p<data.length;p+=64){total++;if(data[p]<40)clear++}
+      var pct=Math.round(clear/total*100);
+      $("mg-prog").style.width=Math.min(100,pct*2)+"%";
+      if(pct>=48){
+        done=true;cv.style.opacity="0";
+        $("mg-prog").style.width="100%";
+        revealCollect("🎉 <b>Foto revelada!</b> Debaixo da poeira estava a pista. "+
+          esc(det().short)+": “A poeira sempre conta a verdade.”");
+      }else{
+        $("mg-status").textContent="🖌️ Esfrega, esfrega… poeira revelada: "+Math.min(99,pct*2)+"%";
+        if(pct%9<2)beep(300+pct*6,.06,"triangle");
+      }
+    }catch(err){}
+  }
+  cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);erase(e)});
+  cv.addEventListener("pointermove",function(e){if(e.buttons||e.pointerType==="touch")erase(e)});
+}
+
+/* --- 👣 Seguir as pegadas: repetir a sequência --- */
+function startTracks(i){
+  sndClick();buzz(25);
+  var spots=[[20,22],[50,16],[80,24],[24,56],[56,50],[82,62],[38,84],[72,86]];
+  var seq=[],seed=(state.caseIdx+1)*7+(i+1)*13;
+  for(var k=0;k<5;k++){seed=(seed*37+11)%97;seq.push(seed%spots.length)}
+  var html=mgHeader(i,"👣 Seguir as pegadas",
+    "O culpado deixou pegadas fugindo da cena! Olhe bem a ordem em que elas acendem "+
+    "e depois toque nas pegadas na <b>mesma ordem</b> para seguir o rastro.")+
+    '<div class="mgbox" id="mgbox" style="background:linear-gradient(180deg,#1c2447,#10162b)">';
+  spots.forEach(function(sp,k){
+    html+='<button class="trackspot" data-k="'+k+'" style="left:'+sp[0]+"%;top:"+sp[1]+'%">👣</button>';
+  });
+  html+='</div><p class="mgstatus" id="mg-status">👀 Olhe bem o caminho do culpado…</p>'+
+    '<div class="pzrow"><button id="mg-replay">👀 Ver as pegadas de novo</button></div>'+
+    collectBtn(i);
+  openModal(html);wireMg(i);
+  var btns=Array.prototype.slice.call($("mgbox").querySelectorAll(".trackspot"));
+  var step=0,watching=true;
+  function playSeq(){
+    watching=true;step=0;
+    btns.forEach(function(b){b.classList.remove("done","bad","lit")});
+    $("mg-status").textContent="👀 Olhe bem o caminho do culpado…";
+    seq.forEach(function(s,k){
+      setTimeout(function(){
+        btns[s].classList.add("lit");beep(440+k*90,.13,"triangle");buzz(15);
+        setTimeout(function(){btns[s].classList.remove("lit")},430);
+        if(k===seq.length-1)setTimeout(function(){
+          watching=false;
+          $("mg-status").textContent="👣 Agora você! Toque nas pegadas na mesma ordem (0/"+seq.length+")";
+        },520);
+      },650+k*640);
+    });
+  }
+  btns.forEach(function(b,k){
+    b.addEventListener("click",function(){
+      if(watching)return;
+      if(k===seq[step]){
+        b.classList.add("done");beep(520+step*90,.12,"triangle");buzz(20);step++;
+        if(step>=seq.length){
+          watching=true;
+          revealCollect("🎉 <b>Rastro seguido até o fim!</b> As pegadas levaram direto à pista. "+
+            esc(det().short)+": “Ninguém foge sem deixar pegadas.”");
+        }else{
+          $("mg-status").textContent="👣 Isso! Continua o rastro ("+step+"/"+seq.length+")";
+        }
+      }else{
+        b.classList.add("bad");sndBad();buzz([80,40,80]);
+        $("mg-status").textContent="😬 Pegada errada! O rastro se perdeu… olha de novo!";
+        watching=true;
+        setTimeout(playSeq,950);
+      }
+    });
+  });
+  $("mg-replay").addEventListener("click",function(){if(!watching)playSeq()});
+  playSeq();
+}
+
+/* ================= QUEBRA-CABEÇA DA PISTA ================= */
+var pz={clue:-1,order:[],sel:-1,moves:0};
+function cropOrigin(cl){
+  return {x:Math.max(0,Math.min(58,cl.x-21)),y:Math.max(0,Math.min(58,cl.y-21))};
+}
+function startPuzzle(i){
+  sndClick();buzz(25);
+  pz.clue=i;pz.sel=-1;pz.moves=0;
+  pz.order=[0,1,2,3,4,5,6,7,8];
+  do{
+    for(var k=pz.order.length-1;k>0;k--){
+      var j=Math.floor(Math.random()*(k+1)),t=pz.order[k];pz.order[k]=pz.order[j];pz.order[j]=t;
+    }
+  }while(pz.order.every(function(v,idx){return v===idx}));
+  var cl=cur().clues[i];
+  openModal(
+    "<h3>🧩 Foto da pista</h3>"+
+    '<p class="sub">Você achou algo escondido aqui! Monte o quebra-cabeça para revelar a foto da pista: toque numa peça e depois em outra para trocar de lugar.</p>'+
+    '<div class="puzzle" id="puzzle"></div>'+
+    '<p class="cluefound" id="pz-status"></p>'+
+    '<div class="pzrow"><button id="pz-peek">👁️ Espiar a foto</button>'+
+    '<button id="pz-hint">💡 Dica</button>'+
+    '<button id="pz-quit">Voltar</button></div>'
+  );
+  renderPuzzle();
+  $("pz-quit").addEventListener("click",function(){closeModal();renderInvest()});
+  $("pz-peek").addEventListener("click",function(){
+    sndClick();
+    var o=cropOrigin(cl),p=$("puzzle");
+    var keep=p.innerHTML;
+    p.innerHTML='<div class="zoomimg" style="width:100%;margin:0;background-image:url('+cur().img+");background-position:"+(o.x/58*100)+"% "+(o.y/58*100)+'%"></div>';
+    p.style.display="block";
+    setTimeout(function(){p.style.display="grid";renderPuzzle()},1500);
+  });
+  $("pz-hint").addEventListener("click",function(){
+    sndClick();
+    var wrong=pz.order.findIndex(function(v,idx){return v!==idx});
+    if(wrong===-1)return;
+    var tiles=$("puzzle").children;
+    tiles[wrong].classList.add("sel");
+    setTimeout(function(){if(tiles[wrong])tiles[wrong].classList.remove("sel")},900);
+    toast("💡 A peça que pisca não está no lugar certo!");
+  });
+}
+function renderPuzzle(){
+  var p=$("puzzle");if(!p)return;
+  var c=cur(),cl=c.clues[pz.clue],o=cropOrigin(cl);
+  p.innerHTML="";
+  var W=p.clientWidth||340,tile=W/3,imgSize=W/0.42;
+  pz.order.forEach(function(piece,pos){
+    var r=Math.floor(piece/3),col=piece%3;
+    var b=document.createElement("button");
+    b.className="tile"+(piece===pos?" ok":"")+(pz.sel===pos?" sel":"");
+    b.style.backgroundImage="url("+c.img+")";
+    b.style.backgroundSize=imgSize+"px "+imgSize+"px";
+    b.style.backgroundPosition=(-(o.x/100*imgSize+col*tile))+"px "+(-(o.y/100*imgSize+r*tile))+"px";
+    b.setAttribute("aria-label","Peça do quebra-cabeça");
+    b.addEventListener("click",function(){tapTile(pos)});
+    p.appendChild(b);
+  });
+  var ok=pz.order.filter(function(v,idx){return v===idx}).length;
+  $("pz-status").textContent="Peças no lugar: "+ok+"/9 · trocas: "+pz.moves;
+}
+function tapTile(pos){
+  if(pz.sel===-1){pz.sel=pos;sndClick();renderPuzzle();return}
+  if(pz.sel===pos){pz.sel=-1;renderPuzzle();return}
+  var t=pz.order[pz.sel];pz.order[pz.sel]=pz.order[pos];pz.order[pos]=t;
+  pz.sel=-1;pz.moves++;beep(520,.07,"triangle");buzz(15);
+  renderPuzzle();
+  if(pz.order.every(function(v,idx){return v===idx})){
+    setTimeout(function(){solveClue(pz.clue)},350);
+  }
+}
+function solveClue(i){
+  state.found[state.caseIdx][i]=true;
+  sndGood();buzz([60,40,60]);
+  showClue(i,true);
+  renderInvest();
+}
+function showClue(i,justFound){
+  var c=cur(),cl=c.clues[i],o=cropOrigin(cl);
+  openModal(
+    "<h3>"+(justFound?"🎉 Pista revelada!":"🔍 Pista do caderno")+"</h3>"+
+    '<p class="sub">Foto da pista montada: <b style="color:var(--amber)">'+esc(cl.name)+"</b> ("+foundCount()+"/"+c.clues.length+")</p>"+
+    '<div class="zoomimg" style="background-image:url('+c.img+");background-position:"+(o.x/58*100)+"% "+(o.y/58*100)+'%"></div>'+
+    '<div class="chat">'+bubbleHtml("det","Aha! "+cl.name+"! Isso aqui conta uma história… anota no caderno!",null)+"</div>"+
+    '<div class="speech">'+cl.desc+"</div>"+
+    '<button class="bigbtn" id="m-close">'+(foundCount()>=c.clues.length?"📓 Guardar e acusar o culpado!":"📓 Guardar no caderno")+"</button>"
+  );
+  $("m-close").addEventListener("click",function(){
+    closeModal();renderInvest();
+    if(foundCount()>=cur().clues.length)toast("⚖️ Você tem todas as pistas! Hora de acusar!");
+  });
+}
+window.addEventListener("resize",function(){if(!$("modal").classList.contains("hidden")&&$("puzzle"))renderPuzzle()});
+
+/* ================= 🗂️ QUADRO DE PISTAS ================= */
+var boardSel=-1;
+function openBoard(from){
+  sndClick();
+  state.boardReturn=from||"scr-case";
+  boardSel=-1;
+  renderBoard();
+  show("scr-board");
+}
+function renderBoard(){
+  var c=cur(),links=state.boardLinks[state.caseIdx];
+  $("board-chip").textContent="Pistas: "+foundCount()+"/"+c.clues.length;
+  var rots=[-3,2,-2,3,-1];
+  var html="<h4>📌 "+esc(c.title)+" — quem fez isso?</h4>"+
+    '<div class="board-sus" id="board-sus">';
+  c.suspects.forEach(function(su,si){
+    var linked=links.indexOf(si)!==-1;
+    html+='<button class="polaroid'+(linked?" linked":"")+'" data-sus="'+si+'" style="--r:'+rots[si%5]+'deg" '+
+      'aria-label="Ligar a pista selecionada a '+esc(su.name)+'">'+
+      '<img src="'+su.img+'" alt=""><b>'+esc(su.name)+"</b></button>";
+  });
+  html+='</div><div class="board-clues" id="board-clues">';
+  c.clues.forEach(function(cl,ci){
+    var got=state.found[state.caseIdx][ci];
+    var link=links[ci];
+    html+='<button class="cluecard'+(got?"":" locked")+(boardSel===ci?" sel":"")+'" data-clue="'+ci+'" '+
+      'style="--r:'+(ci%2?2:-2)+'deg" aria-label="'+(got?"Pista "+esc(cl.name):"Pista ainda escondida")+'">'+
+      '<span class="cicon">'+(got?clueIcon(ci):"❓")+"</span>"+
+      "<b>"+(got?esc(cl.name):"Pista escondida")+"</b>"+
+      "<small>"+(got?(link===null||link===undefined?"toque e ligue a um suspeito":"🧵 ligada a "+esc(c.suspects[link].name.split(" ")[0]))
+        :"ache na cena do crime")+"</small></button>";
+  });
+  html+='</div><svg class="board-svg" id="board-svg" aria-hidden="true"></svg>';
+  $("cork").innerHTML=html;
+  var found=foundCount();
+  $("board-status").innerHTML=found===0
+    ?"🔍 Você ainda não achou nenhuma pista. Volte e investigue a cena do crime primeiro!"
+    :(state.boardDone[state.caseIdx]
+      ?"🎉 <b>Quadro perfeito!</b> Todas as pistas ligadas no culpado. (+150 pontos)"
+      :"🧵 Toque numa pista, depois no suspeito que ela aponta. Pistas achadas: <b>"+found+"/"+c.clues.length+"</b>");
+  $("cork").querySelectorAll("[data-clue]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var ci=+b.getAttribute("data-clue");
+      if(!state.found[state.caseIdx][ci]){
+        sndBad();toast("❓ Essa pista ainda está escondida na cena do crime!");
+        return;
+      }
+      boardSel=(boardSel===ci?-1:ci);sndClick();renderBoard();
+    });
+  });
+  $("cork").querySelectorAll("[data-sus]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var si=+b.getAttribute("data-sus");
+      if(boardSel===-1){
+        toast("🧵 Primeiro toque numa pista, depois no suspeito!");
+        return;
+      }
+      var links2=state.boardLinks[state.caseIdx];
+      links2[boardSel]=(links2[boardSel]===si?null:si);
+      beep(700,.1,"triangle");buzz(25);
+      toast(links2[boardSel]===null?"Fio desamarrado!":"🧵 Pista ligada a "+cur().suspects[si].name.split(" ")[0]+"!");
+      boardSel=-1;renderBoard();
+    });
+  });
+  requestAnimationFrame(drawBoardStrings);
+}
+function drawBoardStrings(){
+  var cork=$("cork"),svg=$("board-svg");
+  if(!cork||!svg||$("scr-board").classList.contains("hidden"))return;
+  var cr=cork.getBoundingClientRect();
+  svg.setAttribute("viewBox","0 0 "+cr.width+" "+cr.height);
+  var links=state.boardLinks[state.caseIdx],out="";
+  links.forEach(function(si,ci){
+    if(si===null||si===undefined)return;
+    var clueEl=cork.querySelector('[data-clue="'+ci+'"]');
+    var susEl=cork.querySelector('[data-sus="'+si+'"]');
+    if(!clueEl||!susEl)return;
+    var a=clueEl.getBoundingClientRect(),b=susEl.getBoundingClientRect();
+    out+='<line x1="'+(a.left+a.width/2-cr.left)+'" y1="'+(a.top-cr.top+4)+
+      '" x2="'+(b.left+b.width/2-cr.left)+'" y2="'+(b.bottom-cr.top-4)+'"/>';
+  });
+  svg.innerHTML=out;
+}
+window.addEventListener("resize",drawBoardStrings);
+$("board-back").addEventListener("click",function(){
+  sndClick();
+  var back=state.boardReturn;
+  if(back==="scr-invest")renderInvest();
+  if(back==="scr-accuse")renderAccuse();
+  if(back==="scr-case")renderSuspects();
+  show(back);
+});
+$("board-clear").addEventListener("click",function(){
+  sndClick();
+  state.boardLinks[state.caseIdx]=cur().clues.map(function(){return null});
+  boardSel=-1;renderBoard();
+});
+$("board-check").addEventListener("click",function(){
+  var c=cur(),links=state.boardLinks[state.caseIdx];
+  if(foundCount()<c.clues.length){
+    sndBad();buzz([70,40,70]);
+    $("board-status").innerHTML="🔍 Faltam pistas! Você achou <b>"+foundCount()+"/"+c.clues.length+
+      "</b>. Investigue a cena do crime e volte ao quadro.";
+    return;
+  }
+  if(links.some(function(l){return l===null||l===undefined})){
+    sndBad();buzz([70,40,70]);
+    $("board-status").innerHTML="🧵 Ainda tem pista sem fio! Ligue <b>todas</b> as pistas a um suspeito.";
+    return;
+  }
+  var right=links.filter(function(l){return l===c.culprit}).length;
+  if(right===c.clues.length){
+    if(!state.boardDone[state.caseIdx]){
+      state.boardDone[state.caseIdx]=true;
+      state.bonus[state.caseIdx]+=150;
+    }
+    sndGood();buzz([70,40,70,40,120]);
+    $("board-status").innerHTML="🎉 <b>Quadro perfeito!</b> Todas as "+c.clues.length+
+      " pistas apontam para <b>"+esc(c.suspects[c.culprit].name)+"</b>! (+150 pontos) "+
+      esc(det().short)+": “Agora é só acusar!”";
+    renderBoard();
+    $("board-status").innerHTML="🎉 <b>Quadro perfeito!</b> Todas as pistas apontam para <b>"+
+      esc(c.suspects[c.culprit].name)+"</b>! (+150 pontos) Agora é só acusar!";
+  }else{
+    sndBad();buzz([90,50,90]);
+    $("board-status").innerHTML="🤔 <b>"+right+" de "+c.clues.length+" ligações certas.</b> "+
+      "Olhe as pistas de novo no caderno: o culpado de verdade combina com <b>todas</b> elas. "+
+      "Desamarre os fios errados e tente outra vez!";
+  }
+});
+
+/* ================= 🔍 IMPRESSÃO DIGITAL ================= */
+function fingerParams(caseIdx,susIdx){
+  /* cada suspeito tem um desenho de digital; a da cena é igual à do culpado */
+  var types=["espiral","laço","arco","redemoinho","laço duplo"];
+  var seed=(caseIdx+1)*10+susIdx*3;
+  return {
+    type:types[(seed+susIdx)%types.length],
+    cx:38+((seed*7)%24), cy:34+((seed*5)%20),
+    gap:5+((seed)%3), tilt:((seed*13)%21)-10,
+    dot:(seed%4)
+  };
+}
+function fingerSvg(prm,scene){
+  var ridges="",k,r;
+  for(k=0;k<9;k++){
+    r=7+k*prm.gap;
+    if(prm.type==="arco"){
+      ridges+='<path d="M '+(50-r*1.25)+' 96 Q 50 '+(88-r*1.75)+' '+(50+r*1.25)+' 96"/>';
+    }else if(prm.type==="laço"||prm.type==="laço duplo"){
+      var lean=prm.type==="laço"?14:-14;
+      ridges+='<path d="M '+(50-r*1.2)+' 96 C '+(50-r*1.2)+' '+(62-r)+', '+(50+lean-r*.4)+' '+(40-r*.7)+
+        ', '+(50+lean)+' '+(40-r*.7)+' C '+(50+lean+r*.75)+' '+(40-r*.7)+', '+(50+r*1.2)+' '+(62-r)+
+        ', '+(50+r*1.2)+' 96"/>';
+    }else{
+      ridges+='<ellipse cx="'+prm.cx+'" cy="'+prm.cy+'" rx="'+(r*1.05)+'" ry="'+(r*1.3)+'"/>';
+    }
+  }
+  var dots="";
+  var dotPos=[[prm.cx,prm.cy],[prm.cx+16,prm.cy+22],[prm.cx-18,prm.cy+18],[prm.cx+4,prm.cy+34]];
+  var dp=dotPos[prm.dot%dotPos.length];
+  dots='<circle cx="'+dp[0]+'" cy="'+dp[1]+'" r="3.2" fill="#f2b33d" stroke="none"/>';
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="Impressão digital do tipo '+prm.type+'" '+
+    'style="transform:rotate('+(scene?prm.tilt+7:prm.tilt)+'deg)">'+
+    '<g fill="none" stroke="'+(scene?"#ff9d9f":"#dfe6ff")+'" stroke-width="2.6" stroke-linecap="round" '+
+    (scene?'opacity=".92"':"")+">"+ridges+dots+"</g></svg>";
+}
+function openFinger(){
+  sndClick();
+  var c=cur(),st=state.finger[state.caseIdx];
+  var scenePrm=fingerParams(state.caseIdx,c.culprit);
+  var html="<h3>🔍 Impressão digital da cena</h3>"+
+    '<p class="sub">'+esc(det().short)+" achou uma <b>digital</b> escondida na cena do crime! "+
+    "Compare o desenho dela com a digital de cada suspeito: olhe o <b>formato</b> e o <b>pontinho dourado</b>. "+
+    "Toque num suspeito para comparar lado a lado.</p>"+
+    '<div class="fingercompare">'+
+      '<div class="fingerbox scene"><b>🚨 Digital da cena</b><small>achada no local do crime</small>'+
+        fingerSvg(scenePrm,true)+"</div>"+
+      '<div class="fingerbox'+(st.done?" match":"")+'" id="finger-compare">'+
+        (st.sel>=0?fingerCompareHtml(st.sel):"<b>👆 Escolha um suspeito</b><small>a digital dele aparece aqui</small>"+
+          '<div style="font-size:74px;line-height:1.35">🖐️</div>')+
+      "</div></div>"+
+    '<p class="mgstatus" id="finger-status">'+
+    (st.done?"🎉 <b>Digital confirmada!</b> É a de "+esc(c.suspects[c.culprit].name)+"! (+150 pontos)"
+      :"🕵️ Compare com calma… errar a confirmação tira 30 pontos!")+"</p>"+
+    '<button class="bigbtn" id="finger-confirm" '+(st.sel>=0&&!st.done?"":"disabled")+">"+
+    (st.done?"✓ Digital já confirmada":(st.sel>=0?"🖐️ É essa digital! Confirmar":"👆 Escolha um suspeito para comparar"))+"</button>"+
+    '<div class="fingergrid" id="finger-grid">';
+  c.suspects.forEach(function(su,si){
+    var prm=fingerParams(state.caseIdx,si);
+    html+='<button class="fingercard'+(st.sel===si?" sel":"")+(st.done&&si===c.culprit?" done":"")+
+      '" data-finger="'+si+'" aria-label="Comparar a digital de '+esc(su.name)+'">'+
+      '<img src="'+su.img+'" alt="">'+esc(su.name)+fingerSvg(prm,false)+
+      "</button>";
+  });
+  html+="</div>"+
+    '<button class="ghostbtn" id="finger-close">Voltar</button>';
+  openModal(html);
+  $("finger-close").addEventListener("click",closeModal);
+  $("finger-grid").querySelectorAll("[data-finger]").forEach(function(b){
+    b.addEventListener("click",function(){
+      st.sel=+b.getAttribute("data-finger");sndClick();openFinger();
+    });
+  });
+  $("finger-confirm").addEventListener("click",function(){
+    if(st.done||st.sel<0)return;
+    if(st.sel===c.culprit){
+      st.done=true;
+      state.bonus[state.caseIdx]+=150;
+      sndGood();buzz([70,40,70,40,120]);
+      openFinger();
+      toast("🔍 Digital confirmada: "+c.suspects[c.culprit].name+"! +150 pontos");
+    }else{
+      st.tries++;
+      state.bonus[state.caseIdx]-=30;
+      sndBad();buzz([90,50,90]);
+      $("finger-status").innerHTML="😬 <b>Não bate!</b> Olhe de novo o formato e o pontinho dourado da digital da cena. "+
+        "(-30 pontos · tentativas: "+st.tries+")";
+    }
+  });
+}
+function fingerCompareHtml(si){
+  var c=cur(),prm=fingerParams(state.caseIdx,si);
+  return "<b>🖐️ "+esc(c.suspects[si].name)+"</b><small>digital do suspeito</small>"+
+    fingerSvg(prm,false);
+}
+
+/* botões das ferramentas */
+$("board-btn").addEventListener("click",function(){openBoard("scr-case")});
+$("board-btn2").addEventListener("click",function(){openBoard("scr-invest")});
+$("board-btn3").addEventListener("click",function(){openBoard("scr-accuse")});
+$("finger-btn").addEventListener("click",openFinger);
+$("finger-btn2").addEventListener("click",openFinger);
+$("finger-btn3").addEventListener("click",openFinger);
+
+/* ================= ACUSAÇÃO ================= */
+function renderAccuse(){
+  var c=cur();
+  state.accuseSel=-1;
+  $("accuse-sub").innerHTML="Com as "+c.clues.length+" pistas do caderno, <b>"+esc(det().short)+"</b> já sabe a verdade. E você? Toque no culpado de <b>"+esc(c.title)+"</b>.";
+  var grid=$("accgrid");grid.innerHTML="";
+  c.suspects.forEach(function(s,i){
+    var b=document.createElement("button");
+    var wasWrong=state.wrong[state.caseIdx].indexOf(i)!==-1;
+    b.className="suscard"+(wasWrong?" wrong":"");
+    b.innerHTML=(wasWrong?'<span class="seen" style="background:var(--red);color:#fff">✗ inocente</span>':"")+
+      '<img src="'+s.img+'" alt="Retrato de '+esc(s.name)+'">'+
+      '<div class="sb"><h3>'+esc(s.name)+'</h3><div class="role">'+esc(s.role)+"</div></div>";
+    b.addEventListener("click",function(){
+      if(wasWrong){toast("Esse já foi provado inocente!");return}
+      state.accuseSel=i;sndClick();
+      grid.querySelectorAll(".suscard").forEach(function(x){x.classList.remove("sel")});
+      b.classList.add("sel");
+      var btn=$("confirm-accuse");
+      btn.disabled=false;
+      btn.textContent="⚖️ Acusar "+s.name+"!";
+    });
+    grid.appendChild(b);
+  });
+  var btn=$("confirm-accuse");
+  btn.disabled=true;btn.textContent="Escolha um suspeito primeiro";
+}
+$("accuse-back").addEventListener("click",function(){sndClick();renderInvest();show("scr-invest")});
+$("confirm-accuse").addEventListener("click",function(){
+  var c=cur(),i=state.accuseSel;
+  if(i===-1)return;
+  if(i!==c.culprit){
+    state.wrong[state.caseIdx].push(i);
+    sndBad();buzz([90,50,90]);
+    openModal(
+      '<img class="profimg" style="aspect-ratio:16/9" src="'+c.suspects[i].img+'" alt="">'+
+      "<h3 style='margin-top:14px'>😬 Não foi "+esc(c.suspects[i].name)+"!</h3>"+
+      '<div class="chat">'+
+      bubbleHtml("det","Foi você, "+c.suspects[i].name.split(" ")[0]+"! Eu tenho as pistas!",c.suspects[i])+
+      bubbleHtml("sus","Eu?! Não fui eu, detetive! Olha as pistas de novo, elas não combinam comigo!",c.suspects[i])+
+      bubbleHtml("think","É verdade… as pistas não fecham com essa pessoa. Calma, vamos olhar as pistas mais uma vez. O culpado de verdade combina com TODAS elas.",c.suspects[i])+
+      "</div>"+
+      '<div class="note">⭐ Você perdeu uma estrela neste caso, mas pode tentar de novo!</div>'+
+      '<button class="bigbtn" id="m-close">Pensar de novo</button>'
+    );
+    $("m-close").addEventListener("click",function(){closeModal();renderAccuse()});
+    return;
+  }
+  /* acertou! confronto com balões de conversa */
+  pauseTimer();
+  var sec=elapsedNow(state.caseIdx);
+  var stars=starsForTime(state.caseIdx,sec,state.wrong[state.caseIdx].length);
+  var pts=pointsFor(state.caseIdx,sec,stars);
+  var tm=state.timing[state.caseIdx];
+  tm.lastTime=sec;tm.lastPoints=pts;
+  if(!tm.bestTime||sec<tm.bestTime)tm.bestTime=sec;
+  if(pts>tm.bestPoints)tm.bestPoints=pts;
+  state.solved[state.caseIdx]=true;
+  if(!state.bestStars[state.caseIdx]||stars>state.bestStars[state.caseIdx])state.bestStars[state.caseIdx]=stars;
+  saveGame();renderSavedCard();
+  sndGood();buzz([80,50,80,50,140]);
+  var cul=c.suspects[c.culprit];
+  openModal(
+    '<img class="profimg" style="aspect-ratio:16/9" src="'+cul.img+'" alt="">'+
+    "<h3 style='margin-top:14px'>🚨 O confronto!</h3>"+
+    '<div class="chat">'+
+    bubbleHtml("det","Acabou, "+cul.name.split(" ")[0]+"! Foi você! As pistas provam tudo — não adianta mais mentir!",cul)+
+    bubbleHtml("sus",c.confess||CONFESS[state.caseIdx],cul)+
+    bubbleHtml("det","Caso encerrado. Você vai responder pelo que fez. E a cidade pode dormir tranquila de novo! 🕵️",cul)+
+    "</div>"+
+    '<button class="bigbtn" id="m-end">🏆 Ver o final do caso</button>'
+  );
+  $("m-end").addEventListener("click",function(){
+    closeModal();renderEnd(stars);show("scr-end");
+  });
+});
+
+/* ================= FINAL DO CASO ================= */
+function renderEnd(stars){
+  var c=cur(),cul=c.suspects[c.culprit];
+  $("end-img").src=c.img;$("end-img").alt="Cena do caso resolvido: "+c.title;
+  $("end-title").textContent=c.title;
+  $("end-stars").textContent=starsTxt(stars);
+  $("end-det").src=det().img;
+  $("end-det-cap").textContent="🕵️ "+det().name;
+  $("end-culprit").src=cul.img;
+  $("end-culprit-cap").textContent="🚨 Culpado: "+cul.name;
+  var tm=state.timing[state.caseIdx],r=rankNow(),pct=progressPct();
+  $("end-score").innerHTML="⏱️ Tempo: <b>"+fmtTime(tm.lastTime)+"</b> · 🏅 Pontos neste caso: <b>"+tm.lastPoints+"</b><br>"+
+    (stars>=3?"🚀 Resolveu rapidinho e sem errar: <b>3 estrelas</b>!"
+      :"💡 Dica: resolver mais rápido e sem acusar errado dá mais estrelas!")+"<br>"+
+    r.cur.medal+" "+esc(det().short)+" é <b>"+esc(r.cur.title)+"</b> com <b>"+r.pts+" pontos</b> no ranking";
+  $("end-story").innerHTML=c.ending.map(function(p){return "<p>"+fill(p)+"</p>"}).join("")+
+    '<p class="quote">💾 Progresso salvo: <b>'+pct+'% do jogo resolvido</b> ('+progressTxt()+
+    ') · Estrelas: <b>'+totalStars()+'/15</b></p>';
+  var next=-1;
+  if(!c.daily)for(var k=1;k<=5;k++){var idx=(state.caseIdx+k)%5;if(!state.solved[idx]){next=idx;break}}
+  var nb=$("end-next");
+  if(c.daily)nb.textContent="🗺️ Voltar ao mapa (amanhã tem caso novo!)";
+  else if(next===-1){nb.textContent="🏆 Todos os casos resolvidos! Ver o mapa"}
+  else nb.textContent="Próximo caso: "+CASES[next].title+" →";
+  nb.onclick=function(){
+    sndClick();
+    if(next===-1){renderMap();show("scr-map")}
+    else openCase(next);
+  };
+}
+$("end-map").addEventListener("click",function(){sndClick();renderMap();show("scr-map")});
+renderSavedCard();
+</script>
+</body>
+</html>
