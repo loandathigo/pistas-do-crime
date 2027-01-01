@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <title>Pistas do Crime — Jogo de Detetive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
@@ -25,16 +25,19 @@
   .hidden{display:none!important}
   h1,h2,h3,p{margin:0}
 
-  /* intro Zomaze */
-  #intro{position:fixed;inset:0;background:#06281a;z-index:90;display:flex;
-    flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer}
-  #intro .z{font-family:'Special Elite',monospace;font-size:52px;letter-spacing:8px;color:#fff;
-    text-shadow:0 0 18px #35c759,0 0 46px #35c759;animation:zglow 1.4s ease both}
-  #intro .bar{width:150px;height:4px;border-radius:2px;background:#0f4630;overflow:hidden}
-  #intro .bar i{display:block;height:100%;width:0;background:#35c759;animation:zbar 1.5s ease forwards}
-  #intro small{color:#9fd8b4;font-weight:800}
-  @keyframes zglow{from{opacity:0;letter-spacing:22px}to{opacity:1;letter-spacing:8px}}
-  @keyframes zbar{to{width:100%}}
+  /* intro Zomaze (igual à do Jetpack War) */
+  #intro{position:fixed;inset:0;background:#06281a;z-index:60;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:18px;transition:opacity .45s}
+  #intro svg{width:min(46vw,220px);height:auto}
+  #intro .zname{font-family:"Black Ops One",sans-serif;font-size:clamp(30px,8vw,54px);letter-spacing:.14em;
+    color:#eafff2;text-shadow:0 0 18px rgba(46,255,150,.85),0 0 46px rgba(46,255,150,.45);
+    opacity:0;animation:zlight 1s .55s forwards}
+  #intro .zbar{width:min(56vw,260px);height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+  #intro .zbar i{display:block;height:100%;width:0;background:#2eff96;animation:zfill 1.5s .2s forwards}
+  @keyframes zlight{to{opacity:1}}
+  @keyframes zfill{to{width:100%}}
+  #intro .zpath{stroke-dasharray:900;stroke-dashoffset:900;animation:zdraw 1.1s .1s forwards}
+  @keyframes zdraw{to{stroke-dashoffset:0}}
 
   .topbar{display:flex;align-items:center;gap:9px;margin:2px 0 12px;flex-wrap:wrap}
   .topbar .sp{flex:1}
@@ -389,10 +392,12 @@
 </head>
 <body>
 
-<div id="intro" role="button" aria-label="Pular abertura">
-  <div class="z">ZOMAZE</div>
-  <div class="bar"><i></i></div>
-  <small>toque para pular</small>
+<div id="intro">
+  <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+    <path class="zpath" d="M20 20 H180 V180 H20 V60 H140 V140 H60 V100 H105" stroke="#2eff96" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>
+  <div class="zname">ZOMAZE</div>
+  <div class="zbar"><i></i></div>
 </div>
 
 <div class="wrap">
@@ -435,7 +440,7 @@
         </div>
       </button>
     </div>
-    <p class="ver">Versão V12.beta · um jogo Zomaze</p>
+    <p class="ver">Versão V13.beta · um jogo Zomaze</p>
   </section>
 
   <!-- ===== MAPA ===== -->
@@ -457,7 +462,7 @@
     <div id="trophy" class="trophy hidden">🏆 Você resolveu os 5 casos!<br>
       É oficialmente o maior detetive da cidade. Pode jogar de novo para ganhar todas as estrelas!</div>
     <div class="caselist" id="caselist"></div>
-    <p class="ver">Versão V12.beta · um jogo Zomaze</p>
+    <p class="ver">Versão V13.beta · um jogo Zomaze</p>
   </section>
 
   <!-- ===== CASO: historinha + suspeitos ===== -->
@@ -1161,11 +1166,11 @@ function openModal(html){$("sheet").innerHTML=html;$("modal").classList.remove("
 function closeModal(){$("modal").classList.add("hidden")}
 $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeModal()});
 
-/* intro */
+/* intro Zomaze (igual à do Jetpack War) */
 var introDone=false;
-function endIntro(){if(introDone)return;introDone=true;var i=$("intro");i.style.transition="opacity .35s";i.style.opacity="0";setTimeout(function(){i.remove()},380)}
-$("intro").addEventListener("click",endIntro);
-setTimeout(endIntro,2100);
+function hideIntro(){if(introDone)return;introDone=true;var i=$("intro");if(!i)return;i.style.opacity="0";setTimeout(function(){if(i.parentNode)i.parentNode.removeChild(i)},500)}
+$("intro").addEventListener("pointerdown",hideIntro);
+setTimeout(hideIntro,1900);
 
 /* ================= ESCOLHA DO DETETIVE ================= */
 function pickDet(key){
